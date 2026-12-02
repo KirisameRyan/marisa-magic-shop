@@ -16,7 +16,6 @@ import android.os.Looper;
 import android.provider.MediaStore;
 import android.util.Log;
 import android.view.Window;
-import android.webkit.JavascriptInterface;
 import android.webkit.MimeTypeMap;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -26,56 +25,35 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.FileProvider;
 import androidx.webkit.WebViewAssetLoader;
 
-import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.Collections;
 
-import org.json.JSONObject;
+import org.json.JSONException;
 
-/**
- * 霧雨魔法店 · 离线优先壳
- *  - 本地加载 assets/www 内置整站, 断网可玩
- *  - filesDir/www 为更新层, 启动时按 version.json 差异同步
- *  - 缺失文件联网即时兜底(小文件)
- *  - 相册/拍照文件选择(供账本截图上传)
- */
+/** Android WebView for the bundled site and completed website updates. */
 public class MainActivity extends Activity {
-
     private static final String TAG = "MmsMain";
-    private static final String SITE_BASE = "https://www.azureflame.cloud";
-    private static final String HOME_URL = "https://appassets.androidapp.net/www/index.html";
-    private static final String MANIFEST_PATH = "version.json";
+    private static final String SITE_HOST = "appassets.androidapp.net";
+    private static final String HOME_URL = "https://" + SITE_HOST + "/www/index.html";
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_CAMERA = 1002;
 
     private WebView webView;
     private WebViewAssetLoader assetLoader;
-    private File updateDir;                       // filesDir/www 更新层
+    private SiteContent siteContent;
+    private volatile File siteDirectory;
     private ValueCallback<Uri[]> filePathCallback; // 文件选择回调
     private WebChromeClient.FileChooserParams pendingParams; // 待授权的文件选择参数
     private Uri cameraUri;                        // 拍照输出
-    private final AtomicBoolean online = new AtomicBoolean(true);
-    private final AtomicBoolean updateRunning = new AtomicBoolean(false);
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     @Override
@@ -86,7 +64,7 @@ public class MainActivity extends Activity {
         window.setStatusBarColor(Color.BLACK);
         window.setNavigationBarColor(Color.BLACK);
 
-        updateDir = new File(getFilesDir(), "www");
+        siteContent = new SiteContent(this);
         webView = new WebView(this);
         webView.setBackgroundColor(Color.BLACK);
         setContentView(webView);
@@ -104,11 +82,11 @@ public class MainActivity extends Activity {
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
         settings.setBuiltInZoomControls(false);
-        settings.setUserAgentString(settings.getUserAgentString() + " mmsapp/1");
+        settings.setUserAgentString(settings.getUserAgentString() + " mmsapp/" + BuildConfig.VERSION_NAME);
 
-        // ── 本地资源加载器: 更新层 → 内置层 → 联网兜底 ──
+        // Keep the existing origin so accounts and local saves survive an upgrade.
         assetLoader = new WebViewAssetLoader.Builder()
-                .setDomain("appassets.androidapp.net")
+                .setDomain(SITE_HOST)
                 .addPathHandler("/www/", new SiteHandler())
                 .build();
 
@@ -116,12 +94,9 @@ public class MainActivity extends Activity {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri url = request.getUrl();
-                Log.d(TAG, "拦截请求: " + url);
-                if ("https".equalsIgnoreCase(url.getScheme())
-                        && "appassets.androidapp.net".equals(url.getHost())) {
-                    WebResourceResponse r = assetLoader.shouldInterceptRequest(url);
-                    Log.d(TAG, "拦截结果: " + (r != null ? "命中(" + r.getMimeType() + ")" : "null"));
-                    return r;
+                if ("https".equalsIgnoreCase(url.getScheme()) && SITE_HOST.equals(url.getHost())) {
+                    WebResourceResponse local = assetLoader.shouldInterceptRequest(url);
+                    return local != null ? local : missingAsset();
                 }
                 return null;
             }
@@ -130,9 +105,7 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 String scheme = uri.getScheme();
-                if ("http".equals(scheme) || "https".equals(scheme)) {
-                    return false;
-                }
+                if ("http".equals(scheme) || "https".equals(scheme)) return false;
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, uri));
                 } catch (Exception ignored) {
@@ -165,127 +138,49 @@ public class MainActivity extends Activity {
             }
         });
 
-        // ── JS 桥: App 原生能力 ──
-        webView.addJavascriptInterface(new MmsBridge(), "mmsNative");
-
-        // ── 启动流程: 先显示闪屏, 后台解压离线包, 完成后进主页 ──
-        // (解压 61.7MB/350 文件不能卡在 UI 线程, 否则首启黑屏)
         showSplash("正在准备离线包…", true);
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                final boolean ok = ensureExtract();
-                mainHandler.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (ok) {
-                            if (savedInstanceState != null) {
-                                webView.restoreState(savedInstanceState);
-                            } else {
-                                webView.loadUrl(HOME_URL);
-                            }
-                        } else {
-                            showSplash("离线包加载失败，请重新安装 App 或联系店主", false);
-                        }
+        new Thread(() -> {
+            try {
+                siteDirectory = siteContent.open();
+                mainHandler.post(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    if (savedInstanceState == null || webView.restoreState(savedInstanceState) == null) {
+                        webView.loadUrl(HOME_URL);
+                    }
+                    mainHandler.postDelayed(this::checkForUpdate, 2500);
+                });
+            } catch (IOException | JSONException e) {
+                Log.e(TAG, "Cannot open offline site", e);
+                mainHandler.post(() -> {
+                    if (!isFinishing() && !isDestroyed()) {
+                        showSplash("离线包加载失败，请重新打开 App", false);
                     }
                 });
             }
-        }).start();
-
-        // ── 联网状态监听 ──
-        ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
-        if (cm != null) {
-            cm.registerDefaultNetworkCallback(new ConnectivityManager.NetworkCallback() {
-                @Override
-                public void onAvailable(@NonNull Network network) { online.set(true); }
-                @Override
-                public void onLost(@NonNull Network network) { online.set(false); }
-            });
-        }
-
-        // ── 启动 2.5s 后后台检查更新 ──
-        mainHandler.postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                if (online.get()) startUpdate();
-            }
-        }, 2500);
+        }, "site-open").start();
     }
-
-    /* ═══════════ 本地资源处理器: 更新层 → 内置层 → 联网兜底 ═══════════ */
 
     private class SiteHandler implements WebViewAssetLoader.PathHandler {
         @Override
         public WebResourceResponse handle(String path) {
-            Log.d(TAG, "handle: " + path);
-            if (path == null || path.contains("..") || path.startsWith("/")) return null;
-
-            // 1) 离线层(filesDir/www, 内置包解压 + 增量更新)
-            File cached = new File(updateDir, path);
-            if (cached.isFile() && cached.length() > 0) {
-                Log.d(TAG, "handle 命中 filesDir: " + path);
-                try {
-                    return responseFor(path, new FileInputStream(cached));
-                } catch (IOException ignored) {
+            File directory = siteDirectory;
+            if (directory != null && SiteContent.isServedPath(path)) {
+                File file = new File(directory, path);
+                if (file.isFile()) {
+                    try {
+                        return responseFor(path, new FileInputStream(file));
+                    } catch (IOException e) {
+                        Log.w(TAG, "Cannot open site asset", e);
+                    }
                 }
             }
-
-            // 2) 联网兜底(仅小文件, 即时拉取并缓存)
-            if (online.get() && path.length() <= 128) {
-                byte[] data = httpGetBytes(SITE_BASE + "/" + path);
-                if (data != null) {
-                    Log.d(TAG, "handle 联网兜底: " + path);
-                    writeCache(path, data);
-                    return responseFor(path, data);
-                }
-            }
-            Log.w(TAG, "handle 未命中: " + path);
-            return null;
+            return missingAsset();
         }
     }
 
-    // 首次启动: 从 assets/www.zip 解压内置离线包(UTF-8 条目名, 规避 AGP 文件名编码问题)
-    // 后台线程调用; 返回是否成功
-    private boolean ensureExtract() {
-        if (new File(updateDir, "index.html").isFile()) {
-            Log.i(TAG, "离线包已存在, 跳过解压");
-            return true;
-        }
-        Log.i(TAG, "开始解压内置离线包 www.zip → " + updateDir);
-        long t0 = System.currentTimeMillis();
-        int count = 0;
-        long bytes = 0;
-        try {
-            java.util.zip.ZipInputStream zin =
-                    new java.util.zip.ZipInputStream(getAssets().open("www.zip"));
-            byte[] buf = new byte[16384];
-            java.util.zip.ZipEntry e;
-            while ((e = zin.getNextEntry()) != null) {
-                if (e.isDirectory()) continue;
-                String name = e.getName();
-                if (name == null || name.contains("..") || name.startsWith("/")) continue;
-                File out = new File(updateDir, name);
-                File parent = out.getParentFile();
-                if (parent != null && !parent.isDirectory()) parent.mkdirs();
-                FileOutputStream fos = new FileOutputStream(out);
-                int n;
-                while ((n = zin.read(buf)) != -1) {
-                    fos.write(buf, 0, n);
-                    bytes += n;
-                }
-                fos.close();
-                zin.closeEntry();
-                count++;
-            }
-            zin.close();
-        } catch (Exception ex) {
-            Log.e(TAG, "解压失败: " + ex.getMessage(), ex);
-            return false;
-        }
-        boolean ok = new File(updateDir, "index.html").isFile();
-        Log.i(TAG, "解压结束: " + count + " 文件 / " + (bytes / 1024) + "KB / 耗时 "
-                + (System.currentTimeMillis() - t0) + "ms / index.html=" + ok);
-        return ok;
+    private static WebResourceResponse missingAsset() {
+        return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found",
+                Collections.singletonMap("Cache-Control", "no-store"), null);
     }
 
     // 启动闪屏 / 错误提示(内联 HTML, 不依赖离线包)
@@ -315,15 +210,8 @@ public class MainActivity extends Activity {
         String enc = (mime.startsWith("text/")
                 || "application/javascript".equals(mime)
                 || "application/json".equals(mime)) ? "UTF-8" : null;
-        return new WebResourceResponse(mime, enc, is);
-    }
-
-    private WebResourceResponse responseFor(String path, byte[] data) {
-        String mime = mimeFor(path);
-        String enc = (mime.startsWith("text/")
-                || "application/javascript".equals(mime)
-                || "application/json".equals(mime)) ? "UTF-8" : null;
-        return new WebResourceResponse(mime, enc, new java.io.ByteArrayInputStream(data));
+        return new WebResourceResponse(mime, enc, 200, "OK",
+                Collections.singletonMap("Cache-Control", "no-store"), is);
     }
 
     private String mimeFor(String path) {
@@ -336,221 +224,30 @@ public class MainActivity extends Activity {
         if ("woff2".equals(ext)) return "font/woff2";
         if ("woff".equals(ext)) return "font/woff";
         if ("ttf".equals(ext)) return "font/ttf";
+        if ("wasm".equals(ext)) return "application/wasm";
         String m = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext);
         return m != null ? m : "application/octet-stream";
     }
 
-    /* ═══════════ 版本更新器 ═══════════ */
-
-    private class MmsBridge {
-        @JavascriptInterface
-        public void checkUpdate() {
-            if (online.get()) startUpdate();
-        }
-
-        @JavascriptInterface
-        public boolean isOnline() {
-            return online.get();
-        }
+    private boolean hasInternet() {
+        ConnectivityManager manager = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+        if (manager == null) return false;
+        Network network = manager.getActiveNetwork();
+        NetworkCapabilities capabilities = manager.getNetworkCapabilities(network);
+        return capabilities != null && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
     }
 
-    private void startUpdate() {
-        if (!updateRunning.compareAndSet(false, true)) return;
-        Log.i(TAG, "更新器: 启动");
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    JSONObject remote = fetchManifest(SITE_BASE + "/" + MANIFEST_PATH);
-                    if (remote == null) {
-                        Log.e(TAG, "更新器: 拉取远程清单失败(网络或解析)");
-                        return;
+    private void checkForUpdate() {
+        if (siteDirectory == null || !hasInternet()) return;
+        new Thread(() -> {
+            if (siteContent.checkForUpdate()) {
+                mainHandler.post(() -> {
+                    if (!isFinishing() && !isDestroyed()) {
+                        Toast.makeText(this, "内容已更新，退出并重新打开 App 后生效", Toast.LENGTH_LONG).show();
                     }
-                    String remoteVersion = remote.optString("version", "");
-                    Log.i(TAG, "更新器: 远程清单 version=" + remoteVersion);
-                    JSONObject remoteFiles = remote.optJSONObject("files");
-                    if (remoteFiles == null) {
-                        Log.e(TAG, "更新器: 远程清单无 files 字段");
-                        return;
-                    }
-
-                    JSONObject local = readLocalManifest();
-                    List<String> changed = new ArrayList<>();
-                    Iterator<String> keys = remoteFiles.keys();
-                    while (keys.hasNext()) {
-                        String p = keys.next();
-                        if (p.contains("..") || p.startsWith("/")) continue;
-                        if (fileChanged(p, remoteFiles.optString(p, ""), local)) changed.add(p);
-                    }
-                    Log.i(TAG, "更新器: 差异文件 " + changed.size() + " 个"
-                            + (changed.size() > 0 && changed.size() <= 8 ? " " + changed : ""));
-
-                    if (changed.isEmpty()) {
-                        writeManifest(remoteFiles, remoteVersion);
-                        Log.i(TAG, "更新器: 无差异, 清单已同步至 " + remoteVersion);
-                        return;
-                    }
-
-                    // 清理: 先记下"上次已同步文件"(filesDir 里的旧清单), 更新成功后删除失效文件
-                    File mfFile = new File(updateDir, MANIFEST_PATH);
-                    final JSONObject oldFiles = mfFile.isFile() ? local.optJSONObject("files") : null;
-
-                    ExecutorService pool = Executors.newFixedThreadPool(4);
-                    final CountDownLatch latch = new CountDownLatch(changed.size());
-                    final AtomicInteger fails = new AtomicInteger(0);
-                    for (final String p : changed) {
-                        pool.execute(new Runnable() {
-                            @Override
-                            public void run() {
-                                try {
-                                    if (!downloadToCache(p, remoteFiles.optString(p, ""))) {
-                                        fails.incrementAndGet();
-                                        Log.e(TAG, "更新器: 下载失败 " + p);
-                                    }
-                                } finally {
-                                    latch.countDown();
-                                }
-                            }
-                        });
-                    }
-                    latch.await();
-                    pool.shutdown();
-
-                    if (fails.get() == 0) {
-                        writeManifest(remoteFiles, remoteVersion);
-                        if (oldFiles != null) cleanupRemoved(oldFiles, remoteFiles);
-                        Log.i(TAG, "更新器: 同步完成 " + changed.size() + " 个文件 → " + remoteVersion);
-                    } else {
-                        Log.e(TAG, "更新器: " + fails.get() + "/" + changed.size() + " 下载失败, 放弃本次同步, 清单保持旧版");
-                    }
-                } catch (Exception ex) {
-                    Log.e(TAG, "更新器: 异常 " + ex.getMessage(), ex);
-                } finally {
-                    updateRunning.set(false);
-                    Log.i(TAG, "更新器: 结束");
-                }
+                });
             }
-        }).start();
-    }
-
-    private JSONObject readLocalManifest() {
-        // filesDir/www/version.json 优先(出厂基线或上次同步结果)
-        File f = new File(updateDir, MANIFEST_PATH);
-        try {
-            if (f.isFile()) {
-                return new JSONObject(new String(readFully(new FileInputStream(f)), StandardCharsets.UTF_8));
-            }
-        } catch (Exception ignored) {
-        }
-        return new JSONObject();
-    }
-
-    private void writeManifest(JSONObject files, String version) {
-        try {
-            JSONObject out = new JSONObject();
-            out.put("version", version);
-            out.put("files", files);
-            writeCache(MANIFEST_PATH, out.toString().getBytes(StandardCharsets.UTF_8));
-        } catch (Exception ignored) {
-        }
-    }
-
-    private void cleanupRemoved(JSONObject oldFiles, JSONObject remoteFiles) {
-        try {
-            Iterator<String> keys = oldFiles.keys();
-            while (keys.hasNext()) {
-                String p = keys.next();
-                if (!remoteFiles.has(p) && !p.equals(MANIFEST_PATH)) {
-                    File victim = new File(updateDir, p);
-                    if (victim.isFile()) victim.delete();
-                }
-            }
-        } catch (Exception ignored) {
-        }
-    }
-
-    private boolean fileChanged(String path, String sha, JSONObject local) {
-        String l = local.optString(path, "");
-        return !sha.equalsIgnoreCase(l);
-    }
-
-    private boolean downloadToCache(String path, String sha) {
-        byte[] data = httpGetBytes(SITE_BASE + "/" + path);
-        if (data == null) return false;
-        String actual = sha256(data);
-        if (sha == null || sha.isEmpty() || !sha.equalsIgnoreCase(actual)) return false;
-        return writeCache(path, data);
-    }
-
-    private boolean writeCache(String path, byte[] data) {
-        try {
-            File out = new File(updateDir, path);
-            File parent = out.getParentFile();
-            if (parent != null && !parent.isDirectory()) parent.mkdirs();
-            File tmp = new File(updateDir, path + ".tmp");
-            FileOutputStream fos = new FileOutputStream(tmp);
-            fos.write(data);
-            fos.close();
-            return tmp.renameTo(out);
-        } catch (IOException ignored) {
-            return false;
-        }
-    }
-
-    private String sha256(byte[] data) {
-        try {
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            byte[] d = md.digest(data);
-            StringBuilder sb = new StringBuilder();
-            for (byte b : d) sb.append(String.format("%02x", b));
-            return sb.toString();
-        } catch (Exception e) {
-            return "";
-        }
-    }
-
-    private JSONObject fetchManifest(String url) {
-        byte[] data = httpGetBytes(url);
-        if (data == null) return null;
-        try {
-            return new JSONObject(new String(data, StandardCharsets.UTF_8));
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    /* ═══════════ 网络 ═══════════ */
-
-    private byte[] httpGetBytes(String urlStr) {
-        HttpURLConnection conn = null;
-        try {
-            URL url = new URL(urlStr);
-            conn = (HttpURLConnection) url.openConnection();
-            conn.setConnectTimeout(10000);
-            conn.setReadTimeout(20000);
-            conn.setRequestProperty("User-Agent", "mmsapp/1");
-            int code = conn.getResponseCode();
-            if (code != HttpURLConnection.HTTP_OK) {
-                Log.w(TAG, "HTTP " + code + ": " + urlStr);
-                return null;
-            }
-            return readFully(conn.getInputStream());
-        } catch (Exception e) {
-            Log.w(TAG, "请求异常 " + urlStr + ": " + e.getMessage());
-            return null;
-        } finally {
-            if (conn != null) conn.disconnect();
-        }
-    }
-
-    private byte[] readFully(InputStream is) throws IOException {
-        BufferedInputStream in = new BufferedInputStream(is);
-        java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream(65536);
-        byte[] buf = new byte[16384];
-        int n;
-        while ((n = in.read(buf)) != -1) bos.write(buf, 0, n);
-        in.close();
-        return bos.toByteArray();
+        }, "site-update").start();
     }
 
     /* ═══════════ 文件选择(相册 + 拍照) ═══════════ */

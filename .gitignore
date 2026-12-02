@@ -58,6 +58,7 @@ artifacts/zyms-retro-review/downloads/
 *.db-wal
 *.db-shm
 *.sqlite*
+*.hprof
 **/__pycache__/
 dist/
 var/

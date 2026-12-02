@@ -3,7 +3,8 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),
 const {Store}=require('./store.cjs'),M=require('./market.cjs');
 const root=path.resolve(__dirname,'../..');
 const assets=new Set(['gensokyo_exchange.html','verify-email.html','reset.html','css/gensokyo-exchange.css','css/gensokyo-auth.css','css/common.css','js/gensokyo-engine.js','js/gensokyo-market-data.js','js/gensokyo-exchange.js','js/redmist-story.js','js/gensokyo-tools.js','js/exchange-v3.js','js/gensokyo-release.js','js/polyfills.js','js/gensokyo-network.js','js/echarts.min.js','js/api-config.js','js/auth.js','js/page-base.js','js/catalog.js','nav.js','css/vendor/fontawesome/css/all.min.css',...['fa-solid-900','fa-regular-400','fa-brands-400','fa-v4compatibility'].map(n=>'css/vendor/fontawesome/webfonts/'+n+'.woff2')]);
-function createServer({dataDir,origins=['http://127.0.0.1:8098','https://www.azureflame.cloud','https://azureflame.cloud'],authUpstream='',resume=false,now=Date.now(),environment='production'}={}){
+const DEFAULT_ORIGINS=['http://127.0.0.1:8098','https://www.azureflame.cloud','https://azureflame.cloud','https://appassets.androidapp.net'];
+function createServer({dataDir,origins=DEFAULT_ORIGINS,authUpstream='',resume=false,now=Date.now(),environment='production'}={}){
  origins=[...new Set([...origins,'https://www.bilibili.com','https://www.bilibilitoy.com',...(process.env.MMS_TOY_ORIGINS||'').split(',').map(x=>x.trim()).filter(x=>/^https:\/\/[^/?#]+$/.test(x))])];
  if(!dataDir)throw Error('必须配置私有数据库目录 MMS_PRIVATE_DIR');const store=new Store(dataDir,{resume,now}),limits=new Map(),devAuth=(!authUpstream&&environment==='development'&&process.env.MMS_DEV_AUTH==='1')?require('./dev-auth.cjs').create(path.join(dataDir,'site.db')):null;
  function rate(subject,limit,ms){const now=Date.now(),old=limits.get(subject);if(!old||old.until<=now){limits.set(subject,{until:now+ms,count:1});return true;}return ++old.count<=limit;}
@@ -44,7 +45,7 @@ function createServer({dataDir,origins=['http://127.0.0.1:8098','https://www.azu
  });
  const timer=setInterval(()=>{try{store.heartbeat();store.advance();}catch(e){console.error('Market scheduler paused:',e.constructor.name);process.exitCode=1;server.close();}},1000);timer.unref();server.on('close',()=>{clearInterval(timer);store.close();if(devAuth)devAuth.close();});server.store=store;return server;
 }
-if(require.main===module){const server=createServer({dataDir:process.env.MMS_PRIVATE_DIR,origins:(process.env.MMS_ALLOWED_ORIGINS||'http://127.0.0.1:8098,https://www.azureflame.cloud,https://azureflame.cloud').split(',').map(s=>s.trim()),authUpstream:process.env.MMS_AUTH_UPSTREAM||'',resume:process.env.MMS_EXCHANGE_RESUME==='1',environment:process.env.MMS_ENV||'production'});server.listen(Number(process.env.MMS_EXCHANGE_PORT||8098),'127.0.0.1',()=>console.log('Exchange service listening on loopback port '+server.address().port));for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>server.close(()=>process.exit()));}
+if(require.main===module){const server=createServer({dataDir:process.env.MMS_PRIVATE_DIR,origins:process.env.MMS_ALLOWED_ORIGINS?process.env.MMS_ALLOWED_ORIGINS.split(',').map(s=>s.trim()):undefined,authUpstream:process.env.MMS_AUTH_UPSTREAM||'',resume:process.env.MMS_EXCHANGE_RESUME==='1',environment:process.env.MMS_ENV||'production'});server.listen(Number(process.env.MMS_EXCHANGE_PORT||8098),'127.0.0.1',()=>console.log('Exchange service listening on loopback port '+server.address().port));for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>server.close(()=>process.exit()));}
 module.exports={createServer};
 
 

@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191d19">
+  <meta name="description" content="做六道生活选择题，看看你的聊天风格最接近哪款 AI。">
+  <title>测测你最像哪个 AI？ · 霧雨魔法店</title>
+  <link rel="icon" href="images/logo.png">
+  <link rel="stylesheet" href="css/common.css">
+  <script src="js/catalog.js" defer></script>
+  <style>
+    [hidden] { display: none !important; }
+    .container { color-scheme: dark; }
+    button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+    .intro h1 span, .result-name { color: var(--gold); }
+    .take-count { margin-top: 10px; color: var(--muted); font-size: 12px; }
+    .take-count:empty { display: none; }
+    .models-title { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+    .models {
+      list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px; margin-bottom: 20px;
+    }
+    .models li {
+      display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 86px;
+      padding: 8px 4px; border: 1px solid var(--border); border-radius: 12px;
+      background: var(--bg); font-size: 12px; font-weight: 700;
+    }
+    .model-logo {
+      display: grid; place-items: center; width: 36px; height: 36px;
+      border-radius: 10px; background: #f4f2ed;
+    }
+    .model-logo img { display: block; width: 22px; height: 22px; object-fit: contain; }
+    .progress-top, .question-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .progress-top .q-num { margin-bottom: 0; }
+    .progress-top .progress-text { margin: 0; font-variant-numeric: tabular-nums; }
+    progress.progress-bar { display: block; width: 100%; border: 0; margin: 8px 0 24px; }
+    progress::-webkit-progress-bar { background: var(--border); }
+    progress::-webkit-progress-value { background: var(--gold); border-radius: 3px; }
+    progress::-moz-progress-bar { background: var(--gold); border-radius: 3px; }
+    .opt-btn { min-height: 52px; padding-block: 10px; line-height: 1.5; }
+    .opt-btn[aria-pressed="true"] { border-color: var(--gold); background: rgba(225, 182, 114, .08); }
+    .opt-btn[aria-pressed="true"] .opt-letter { background: var(--gold); color: var(--bg); }
+    .question-footer { margin-top: 18px; }
+    .question-footer .btn, .question-footer .btn-back { width: auto; min-height: 44px; margin: 0; }
+    .btn-main { background: var(--gold); color: var(--bg); }
+    .btn-main:disabled { background: var(--border); color: var(--muted); cursor: default; filter: none; }
+    .btn-back:disabled { visibility: hidden; }
+    .loading-wrap h2 { font-size: 19px; margin-bottom: 8px; }
+    .result-mark {
+      display: grid; place-items: center; width: 92px; height: 92px; margin: 0 auto 14px;
+      border: 2px solid var(--gold); border-radius: 24px; background: #f4f2ed;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .28);
+    }
+    .result-mark img { display: block; width: 62px; height: 62px; object-fit: contain; }
+    .result-mark.is-easter-egg { width: 160px; height: 160px; background: var(--bg); overflow: hidden; }
+    .result-mark.is-easter-egg img { width: 100%; height: 100%; }
+    .result-portrait { position: relative; width: 160px; margin-inline: auto; isolation: isolate; }
+    .egg-effect { position: absolute; inset: 0; pointer-events: none; }
+    .egg-effect::before, .egg-effect::after { position: absolute; opacity: 0; }
+    .result[data-outcome="pig"] { --egg-color: #f6a7ba; }
+    .result[data-outcome="cirno"] { --egg-color: #a8e9ff; }
+    .result[data-outcome="ceobe"] { --egg-color: #f3be78; }
+    .result[data-outcome="aqua"] { --egg-color: #89caff; }
+    .result[data-outcome]:not([data-outcome="doubao"]) .result-name,
+    .result[data-outcome]:not([data-outcome="doubao"]) .result-label { color: var(--egg-color); }
+    .result-mark.is-easter-egg { border-color: var(--egg-color); box-shadow: 0 0 18px color-mix(in srgb, var(--egg-color) 32%, transparent); }
+    .result[data-outcome="pig"] .egg-effect::before,
+    .result[data-outcome="pig"] .egg-effect::after {
+      content: ""; width: 26px; height: 24px;
+      background: radial-gradient(ellipse 5px 10px at 28% 44%, #ffb1c4 95%, transparent),
+        radial-gradient(ellipse 5px 10px at 72% 44%, #ffb1c4 95%, transparent);
+      filter: drop-shadow(0 0 4px #db5b83);
+      animation: pig-stamp .68s cubic-bezier(.18,.82,.28,1.1) both;
+    }
+    .result[data-outcome="pig"] .egg-effect::before { left: -10px; top: 28px; rotate: -22deg; }
+    .result[data-outcome="pig"] .egg-effect::after { right: -10px; bottom: 28px; rotate: 20deg; animation-delay: .12s; }
+    @keyframes pig-stamp { 0% { opacity: 0; transform: scale(2.2); } 35%, 78% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
+    .result[data-outcome="cirno"] .egg-effect::before,
+    .result[data-outcome="cirno"] .egg-effect::after {
+      content: "❄"; color: #d8f7ff; text-shadow: 0 0 12px #56bfff; font-size: 36px;
+      animation: ice-rise .95s ease-out both;
+    }
+    .result[data-outcome="cirno"] .egg-effect::before { top: 40px; left: -13px; }
+    .result[data-outcome="cirno"] .egg-effect::after { top: 83px; right: -13px; font-size: 27px; animation-delay: .13s; }
+    @keyframes ice-rise { 0% { opacity: 0; transform: translateY(14px) rotate(-22deg); } 32% { opacity: 1; } 100% { opacity: 0; transform: translateY(-56px) rotate(34deg); } }
+    .result[data-outcome="ceobe"] .result-mark img { animation: ceobe-peek .65s cubic-bezier(.23,.72,.2,1) both; }
+    .result[data-outcome="ceobe"] .egg-effect::before,
+    .result[data-outcome="ceobe"] .egg-effect::after {
+      content: ""; width: 23px; height: 23px; top: 69px; border-radius: 44%;
+      background: radial-gradient(circle at 30% 32%, #a45b2a 9%, transparent 12%),
+        radial-gradient(circle at 65% 30%, #a45b2a 9%, transparent 12%),
+        radial-gradient(circle at 57% 68%, #a45b2a 9%, transparent 12%), #f3be78;
+      animation: cookie-hop .8s ease-out both;
+    }
+    .result[data-outcome="ceobe"] .egg-effect::before { left: -6px; --cookie-drift: -14px; }
+    .result[data-outcome="ceobe"] .egg-effect::after { right: -6px; --cookie-drift: 14px; animation-delay: .12s; }
+    @keyframes ceobe-peek { from { transform: translateY(65%); } to { transform: translateY(0); } }
+    @keyframes cookie-hop { 0% { opacity: 0; transform: translateY(6px); } 35% { opacity: 1; transform: translate(var(--cookie-drift), -31px) rotate(22deg); } 100% { opacity: 0; transform: translate(var(--cookie-drift), 18px) rotate(85deg); } }
+    .result[data-outcome="aqua"] .egg-effect::before,
+    .result[data-outcome="aqua"] .egg-effect::after {
+      content: ""; width: 16px; height: 16px; top: 32px;
+      border-radius: 1px 65% 65% 65%; background: #a6e6ff; box-shadow: 3px 3px 8px #268ad4;
+      animation: tear-drop .73s ease-in both 2;
+    }
+    .result[data-outcome="aqua"] .egg-effect::before { left: -8px; }
+    .result[data-outcome="aqua"] .egg-effect::after { right: -8px; animation-delay: .19s; }
+    @keyframes tear-drop { 0% { opacity: 0; transform: translateY(-8px) rotate(45deg); } 28%, 58% { opacity: 1; } 100% { opacity: 0; transform: translateY(92px) rotate(45deg); } }
+    .result-label { display: block; font-weight: 500; }
+    .result-name { display: block; font-size: clamp(28px, 8vw, 44px); }
+    .result-desc { margin-top: 16px; }
+    .result-desc p + p { margin-top: 9px; color: var(--gold); }
+    .share-status:not(:empty) { margin-top: 12px; color: var(--muted); font-size: 13px; }
+    .share-copy {
+      width: 100%; margin-top: 8px; padding: 10px; resize: vertical; font: inherit;
+      color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+    }
+    .share-image { margin-top: 14px; }
+    .share-image img { display: block; width: min(100%, 300px); height: auto; margin: auto; border-radius: 12px; }
+    .share-image a { text-decoration: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .loading-orb, .result[data-outcome="ceobe"] .result-mark img { animation: none; }
+      .egg-effect { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="shopNav"></div>
+  <script src="nav.js"></script>
+
+  <main class="container">
+    <section id="intro" class="intro" aria-labelledby="intro-title">
+      <span class="intro-badge">AI 人格测试</span>
+      <h1 id="intro-title">测测你最像哪个 <span>AI？</span></h1>
+      <p class="sub">做 6 道生活选择题，看看你的日常反应和哪款 AI 最合拍。</p>
+      <h2 id="models-title" class="models-title">参与比对的 AI</h2>
+      <!-- SVG marks from https://github.com/lobehub/lobe-icons, Doubao icon from https://www.doubao.com/about -->
+      <ul class="models" aria-labelledby="models-title">
+        <li><span class="model-logo"><img src="images/quiz-ai/chatgpt.svg" alt="" width="22" height="22"></span>ChatGPT</li>
+        <li><span class="model-logo"><img src="images/quiz-ai/deepseek.svg" alt="" width="22" height="22"></span>DeepSeek</li>
+        <li><span class="model-logo"><img src="images/quiz-ai/claude.svg" alt="" width="22" height="22"></span>Claude</li>
+        <li><span class="model-logo"><img src="images/quiz-ai/doubao.png" alt="" width="22" height="22"></span>豆包</li>
+        <li><span class="model-logo"><img src="images/quiz-ai/gemini.svg" alt="" width="22" height="22"></span>Gemini</li>
+        <li><span class="model-logo"><img src="images/quiz-ai/grok.svg" alt="" width="22" height="22"></span>Grok</li>
+      </ul>
+      <button type="button" class="btn btn-main" id="start">开始测试 <span aria-hidden="true">→</span></button>
+      <p class="take-count" id="takeCount"></p>
+    </section>
+
+    <section id="quiz" aria-labelledby="question" hidden>
+      <div class="progress-top"><span class="q-num">答题进度</span><span class="progress-text" id="count"></span></div>
+      <progress class="progress-bar" id="progress" max="6" value="0" aria-label="已回答题数"></progress>
+      <h2 class="q-text" id="question" tabindex="-1"></h2>
+      <div id="choices" class="options" role="group" aria-labelledby="question"></div>
+      <div class="question-footer">
+        <button type="button" class="btn-back" id="previous">← 上一题</button>
+        <button type="button" class="btn btn-main" id="next" disabled>下一题</button>
+      </div>
+    </section>
+
+    <section id="analysis" class="loading-wrap" aria-labelledby="analysis-title" hidden>
+      <div class="loading-orb" aria-hidden="true"></div>
+      <h2 id="analysis-title" tabindex="-1">正在比对 6 种 AI 人格……</h2>
+      <p class="loading-text" id="analysis-status" role="status">正在整理你的答案</p>
+    </section>
+
+    <section id="result" class="result" aria-labelledby="result-title" hidden>
+      <div class="result-portrait">
+        <div class="result-mark"><img src="images/quiz-ai/doubao.png" alt="" width="62" height="62"></div>
+        <span class="egg-effect" aria-hidden="true"></span>
+      </div>
+      <h2 id="result-title" tabindex="-1">
+        <span class="result-label">你最像的 AI 是……</span>
+        <strong class="result-name">豆包！</strong>
+      </h2>
+      <div class="result-desc">
+        <p id="finding"></p>
+        <p id="retry-note" hidden></p>
+      </div>
+      <button type="button" class="btn btn-main" id="share-challenge">发给朋友测一测</button>
+      <button type="button" class="btn btn-ghost" id="share-result">分享我的结果</button>
+      <p class="share-status" id="share-status" role="status"></p>
+      <textarea id="share-copy" class="share-copy" aria-label="手动复制分享文案" rows="3" readonly hidden></textarea>
+      <div id="share-image" class="share-image" hidden>
+        <img id="share-preview" alt="我的 AI 人格测试结果海报">
+        <a class="btn btn-ghost" id="share-download" download="ai-personality-result.png">下载结果图</a>
+      </div>
+      <button type="button" class="btn btn-ghost" id="retry">我不服，再测一次 <span aria-hidden="true">↻</span></button>
+    </section>
+
+    <a class="home-link" href="tests.html">返回测试屋</a>
+    <p class="notice">趣味测试 · 仅供娱乐</p>
+  </main>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/quiz-stats.js"></script>
+  <script src="js/quiz-ai-results.js"></script>
+  <script src="js/quiz-ai-share.js" defer></script>
+  <script>
+    const trackKey = 'aipersonality_take';
+    const questions = [
+      {
+        title: '朋友深夜发来一句「我好烦」，你第一反应是？',
+        options: ['先问「怎么了」，让对方慢慢说', '帮对方捋一捋，看看真正烦的是什么', '发个表情包，试试能不能先逗笑', '问「想听建议，还是想找人一起骂？」']
+      },
+      {
+        title: '群里说「周末出去玩吧」，你会做什么？',
+        options: ['拉个投票，先把时间定下来', '默默查路线和餐厅', '丢一句「去哪都行」，然后真的去哪都行', '等大家聊一百条，最后发「所以去哪？」']
+      },
+      {
+        title: '别人夸你「你懂得好多」，你会怎么回？',
+        options: ['「我刚好看过，来，我给你讲讲。」', '「也有可能是我讲得比较自信。」', '「还有个更有意思的，你要听吗？」', '「谢谢，这句话我准备记一辈子。」']
+      },
+      {
+        title: '遇到一个答不出来的问题，你通常会？',
+        options: ['先拆成几个小问题，看看能解到哪一步', '去查资料，查完再回来回消息', '问对方「你说的是哪种情况？」', '坦白说不会，然后提出一个离谱猜想']
+      },
+      {
+        title: '如果你是工作群里最活跃的人，你最常发什么？',
+        options: ['「我整理了个文档，大家可以直接填。」', '「等一下，有个前提咱们是不是搞反了？」', '「收到，我来看看。」', '一张贴切到让人怀疑你现做的表情包']
+      },
+      {
+        title: '如果你真变成了 AI，最想让别人用你干什么？',
+        options: ['把乱七八糟的想法变成行动计划', '聊聊平时没机会跟人聊的话', '搞懂那些看了三遍还没看懂的东西', '帮我想一句怎么回这条消息，急']
+      }
+    ];
+
+    const findings = [
+      '你一听说周末出去玩，马上就拉了个投票。经分析，你擅长把一句随口提议整理成可执行的待办。鉴定结果，豆包。',
+      '你选了默默查路线和餐厅。群里还在发「哈哈哈」，你已经查完周末行程。鉴定结果，豆包。',
+      '你选了「去哪都行」。经分析，你接受多种指令，适配不同场景，还能在没收到明确需求时继续对话。鉴定结果，豆包。',
+      '你等群友聊了一百条，最后问「所以去哪？」。经分析，你能读完超长上下文，还能准确指出缺了哪条信息。鉴定结果，豆包。'
+    ];
+
+    const intro = document.getElementById('intro');
+    const quiz = document.getElementById('quiz');
+    const analysis = document.getElementById('analysis');
+    const result = document.getElementById('result');
+    const question = document.getElementById('question');
+    const choices = document.getElementById('choices');
+    const previous = document.getElementById('previous');
+    const next = document.getElementById('next');
+    const progress = document.getElementById('progress');
+    const count = document.getElementById('count');
+    const analysisStatus = document.getElementById('analysis-status');
+    const retryNote = document.getElementById('retry-note');
+    const resultTitle = document.getElementById('result-title');
+    const resultMark = result.querySelector('.result-mark');
+    const resultImage = resultMark.querySelector('img');
+    const resultLabel = resultTitle.querySelector('.result-label');
+    const resultName = resultTitle.querySelector('.result-name');
+    const finding = document.getElementById('finding');
+    let answers = [];
+    let current = 0;
+    let completed = 0;
+
+    function show(screen, heading) {
+      for (const section of [intro, quiz, analysis, result]) section.hidden = section !== screen;
+      heading.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+
+    function updateSelection() {
+      const selected = answers[current];
+      for (const [index, choice] of Array.from(choices.children).entries()) {
+        choice.setAttribute('aria-pressed', String(selected === index));
+      }
+      progress.value = answers.filter(Number.isInteger).length;
+      next.disabled = selected === undefined;
+    }
+
+    function renderQuestion() {
+      const { title, options } = questions[current];
+      question.textContent = title;
+      count.textContent = `${current + 1} / ${questions.length}`;
+      previous.disabled = current === 0;
+      next.textContent = current === questions.length - 1 ? '查看结果 →' : '下一题 →';
+
+      choices.replaceChildren(...options.map((option, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'opt-btn';
+        const letter = document.createElement('span');
+        letter.className = 'opt-letter';
+        letter.setAttribute('aria-hidden', 'true');
+        letter.textContent = 'ABCD'[index];
+        button.append(letter, document.createTextNode(option));
+        button.addEventListener('click', () => {
+          answers[current] = index;
+          updateSelection();
+        });
+        return button;
+      }));
+
+      updateSelection();
+      show(quiz, question);
+    }
+
+    function start() {
+      answers = [];
+      current = 0;
+      renderQuestion();
+    }
+
+    function reveal() {
+      analysisStatus.textContent = '正在整理你的答案';
+      show(analysis, document.getElementById('analysis-title'));
+      window.setTimeout(() => {
+        analysisStatus.textContent = '已找到最接近的 AI';
+      }, 500);
+      window.setTimeout(() => {
+        completed += 1;
+        const outcome = pickQuizAiResult(findings[answers[1]]);
+        result.dataset.outcome = outcome.key;
+        resultImage.src = outcome.image;
+        resultMark.classList.toggle('is-easter-egg', outcome.isEasterEgg);
+        resultLabel.textContent = outcome.label ?? '你最像的 AI 是……';
+        resultName.textContent = outcome.name;
+        finding.textContent = outcome.finding;
+        retryNote.textContent = outcome.isEasterEgg
+          ? `你在第 ${completed} 次测验抽中了隐藏结果。`
+          : `你已经做了 ${completed} 次测验。如此耐心，确实是豆包。`;
+        retryNote.hidden = completed === 1;
+        show(result, resultTitle);
+      }, 1050);
+    }
+
+    bindCount('takeCount', trackKey);
+    document.getElementById('start').addEventListener('click', () => {
+      trackStart(trackKey);
+      start();
+    });
+    document.getElementById('retry').addEventListener('click', start);
+    previous.addEventListener('click', () => {
+      current -= 1;
+      renderQuestion();
+    });
+    next.addEventListener('click', () => {
+      if (current === questions.length - 1) {
+        reveal();
+        return;
+      }
+      current += 1;
+      renderQuestion();
+    });
+  </script>
+</body>
+</html>
