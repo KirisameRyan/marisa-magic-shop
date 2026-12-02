@@ -164,8 +164,9 @@ button:focus-visible, summary:focus-visible, .street-feed:focus-visible {
   background: var(--street-tint);
 }
 
-.feed-heading h1 { font-size: 15px; font-weight: 800; }
+.feed-heading h1 { font-size: 15px; font-weight: 800; white-space: nowrap; }
 .feed-heading button { padding: 6px 8px; color: var(--g-gold); font-size: 12px; font-weight: 700; }
+.feed-heading .street-guide-link { white-space: nowrap; }
 
 .street-feed {
   overflow-y: auto;
@@ -269,14 +270,14 @@ button:focus-visible, summary:focus-visible, .street-feed:focus-visible {
 .btn-danger { background: transparent; color: var(--g-red); border-color: var(--g-red); }
 .btn-game:disabled { opacity: .64; cursor: default; }
 
-#intro-overlay, #prologue-overlay, #tut-overlay, #street-build-overlay, .modal-overlay {
+#intro-overlay, #prologue-overlay, #street-build-overlay, .modal-overlay {
   padding: 14px;
   background: var(--street-overlay);
   backdrop-filter: blur(4px);
   z-index: 350;
 }
 
-#intro-overlay, #prologue-overlay, #tut-overlay, #street-build-overlay {
+#intro-overlay, #prologue-overlay, #street-build-overlay {
   inset-block-start: var(--street-nav-height);
   align-items: flex-start;
   overflow-y: auto;
@@ -338,6 +339,18 @@ button:focus-visible, summary:focus-visible, .street-feed:focus-visible {
 .onboarding-copy p + p { margin-top: 7px; }
 .onboarding-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
 .onboarding-actions button { min-height: 42px; }
+
+#tut-overlay { position: fixed; inset: 0; z-index: 380; }
+#tut-overlay.hidden { display: none; }
+#tut-spotlight { position: fixed; pointer-events: none; border: 2px solid var(--g-gold); border-radius: 8px; box-shadow: 0 0 0 150vmax #101915b8; }
+#tut-popover { position: fixed; width: min(340px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; padding: 14px; border: 1px solid var(--g-border); border-radius: 12px; background: var(--g-card); box-shadow: var(--street-shadow); color: var(--g-text); }
+.street-guide-header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.street-guide-header h2 { font-size: 17px; font-weight: 800; }
+#tut-progress { color: var(--g-muted); font-size: 12px; white-space: nowrap; }
+#tut-desc { margin: 6px 0 12px; color: var(--g-muted); font-size: 14px; line-height: 1.6; }
+.street-guide-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 5px; }
+.street-guide-actions .btn-game { margin: 0; min-height: 38px; padding-inline: 10px; }
+.street-guide-actions button:disabled { opacity: .45; }
 
 .build-card { max-width: 610px; }
 .build-card > h2 { margin-bottom: 20px; }

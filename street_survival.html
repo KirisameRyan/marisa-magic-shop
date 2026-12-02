@@ -97,6 +97,7 @@ body>.container{display:none}
     <h1>街头记录</h1>
     <button id="city-location" type="button" onclick="openCityMap()"></button>
     <button id="feed-latest" type="button" class="hidden" onclick="scrollStreetFeed()"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i> 最新</button>
+    <button type="button" class="street-guide-link" onclick="openStreetGuide()"><i class="fa-solid fa-circle-question" aria-hidden="true"></i> 指南</button>
   </div>
   <section id="street-feed" class="street-feed" aria-label="事件和对话记录" tabindex="0">
     <div id="street-history"></div>
@@ -188,18 +189,19 @@ body>.container{display:none}
 </div>
 
 <!-- 教程弹层 -->
-<div id="tut-overlay" class="hidden fixed inset-0 flex justify-center">
-  <div class="onboarding-card">
-    <h2 id="tut-title"></h2>
-    <p id="tut-desc" class="onboarding-copy"></p>
-    <div class="onboarding-actions">
-      <button id="tut-prev" class="btn-game btn-ghost" onclick="prevTut()">← 上一步</button>
-      <button id="tut-next" class="btn-game btn-gold" onclick="nextTut()">下一步 →</button>
-      <button id="tut-skip" class="btn-game btn-ghost" onclick="startGame()">跳过</button>
+<div id="tut-overlay" class="hidden">
+  <div id="tut-spotlight" aria-hidden="true"></div>
+  <div id="tut-popover" role="dialog" aria-modal="true" aria-labelledby="tut-title" aria-describedby="tut-desc">
+    <div class="street-guide-header">
+      <h2 id="tut-title" tabindex="-1"></h2>
+      <span id="tut-progress"></span>
     </div>
-    <label id="tut-skip-label" class="hidden mt-3 flex items-center justify-center gap-2 text-[10px] text-[var(--g-muted)] cursor-pointer">
-      <input type="checkbox" id="tut-noshow" onchange="toggleTutSkip()"> 下次不再显示教程
-    </label>
+    <p id="tut-desc"></p>
+    <div class="street-guide-actions">
+      <button type="button" class="btn-game btn-ghost" onclick="closeStreetGuide()">退出引导</button>
+      <button id="tut-prev" type="button" class="btn-game btn-ghost" onclick="showStreetGuidePage(streetGuidePage-1)">上一页</button>
+      <button id="tut-next" type="button" class="btn-game btn-gold" onclick="nextStreetGuidePage()">下一页</button>
+    </div>
   </div>
 </div>
 
@@ -506,37 +508,6 @@ function toggleProSkip(){
   else localStorage.removeItem('sv_pro_skip');
 }
 
-// ═══ 教程 ═══
-var TUT_PAGES = [
-  {icon:'🕐',title:'探索街区',desc:'每天基础行动点为 6，部分天赋可以提高上限。探索和跨区移动都会消耗行动点。过夜后从实际睡下的地方继续。'},
-  {icon:'🍞',title:'留意饥饿',desc:'饥饿满 100 会饿晕送医，扣 20 点生命和一半现金。'},
-  {icon:'❤️',title:'生命值(HP)',desc:'HP 归零会出局。部分住宿和药品可以恢复生命，市场和奇遇还能提升生命上限。'},
-  {title:'衣服和幸运',desc:'探索会磨损身上的衣服。耐久为零时幸运下降，可以换衣服，或在探索中找机会洗衣。'},
-  {icon:'🏪',title:'市场与背包',desc:'市场可以买消耗品和永久道具。背包基础容量为 10 格，同种道具每格最多放 5 件。个人属性可以查看等级、天赋和装备。'},
-  {icon:'🏡',title:'过夜和床位',desc:'郊区可以短租床位和寄存货物。结束今天后，明天从实际过夜的地方出发。'}
-];
-var tutIdx = 0;
-function startTutorial(){
-  finishStreetReveal();
-  var noshow=localStorage.getItem('sv_tut_skip')==='1';
-  if(noshow){startGame();return}
-  tutIdx=0;renderTut();document.getElementById('intro-overlay').classList.add('hidden');
-  document.getElementById('prologue-overlay').classList.add('hidden');
-  document.getElementById('tut-overlay').classList.remove('hidden');
-}
-function renderTut(){
-  var p=TUT_PAGES[tutIdx];
-  $('tut-title').textContent=p.title;$('tut-desc').textContent=p.desc;
-  $('tut-prev').style.display=tutIdx===0?'none':'';$('tut-next').textContent=tutIdx===TUT_PAGES.length-1?'开始游戏':'下一步 →';
-  if(tutIdx===TUT_PAGES.length-1){$('tut-skip-label').classList.remove('hidden')}else{$('tut-skip-label').classList.add('hidden')}
-}
-function nextTut(){
-  if(tutIdx>=TUT_PAGES.length-1){if($('tut-noshow').checked)localStorage.setItem('sv_tut_skip','1');startGame();return}
-  tutIdx++;renderTut();
-}
-function prevTut(){if(tutIdx>0){tutIdx--;renderTut()}}
-function toggleTutSkip(){if($('tut-noshow').checked)localStorage.setItem('sv_tut_skip','1')}
-
 function finishStreetDay(){
   S.pendingNight=null;
   S.day++;
@@ -651,5 +622,6 @@ function useItem(idx){
 <script src="js/street-survival-character.js"></script>
 <script src="js/street-survival-map.js"></script>
 <script src="js/street-survival-save.js"></script>
+<script src="js/street-survival-guide.js"></script>
 </body>
 </html>
