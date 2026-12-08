@@ -28,6 +28,14 @@ window.MMS_LIBRARY = {
   },
   "items": [
     {
+      "href": "one-in-acg.html",
+      "name": "One in ACG",
+      "category": "games",
+      "tag": "抽卡收藏",
+      "desc": "从东方系列开始，开包认识雾之湖与人间之里的居民。",
+      "badge": "原型"
+    },
+    {
       "href": "gensokyo_exchange.html",
       "name": "幻想乡交易所",
       "category": "games",

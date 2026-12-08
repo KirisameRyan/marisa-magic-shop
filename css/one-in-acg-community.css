@@ -1,0 +1,266 @@
+/* Community wall, scoped to the in-game #communityView screen. */
+#communityView {
+  --c-ink: #221b25;
+  --c-dim: #7b7384;
+  --c-muted: #7d7282;
+  --c-gold: #a7772f;
+  --c-gold2: #8a5a1c;
+  --c-paper: #fbf6ea;
+  --c-paper2: #f1e7d3;
+  --c-holo: linear-gradient(110deg, #ff3d7f, #ff9f0a, #f5c400, #18c98f, #2f9bff, #a855f7, #ff3d7f);
+  --c-ease: cubic-bezier(.2, .8, .2, 1);
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 6px 2px 26px;
+  color: var(--c-ink);
+  font: 16px/1.55 var(--sans);
+}
+#communityView [hidden] { display: none !important; }
+#communityView .community-intro { padding: 8px 0 14px; text-align: center; }
+#communityView .community-intro h2 {
+  margin: 0;
+  color: var(--c-ink);
+  font-size: clamp(28px, 6vw, 42px);
+  font-weight: 750;
+  line-height: 1.14;
+  letter-spacing: .02em;
+}
+#communityView .community-number {
+  margin-right: .08em;
+  color: transparent;
+  background: linear-gradient(100deg, #9a6a22, #d9a94e 40%, #b98432 62%, #8a5a1c);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+#communityView .community-tagline {
+  margin: 7px 0 0;
+  color: var(--c-dim);
+  font-size: 11px;
+  letter-spacing: .2em;
+  text-indent: .2em;
+}
+#communityView .post-panel {
+  margin: 6px 0 20px;
+  padding: 15px;
+  border-radius: 18px;
+  background: #fffdf8;
+  box-shadow: 0 0 0 1px #e1d6c2, 0 14px 24px -18px #3a2a1a80;
+}
+#communityView .post-panel > label {
+  display: block;
+  color: var(--c-gold2);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+#communityView .post-row { display: flex; align-items: stretch; gap: 8px; margin-top: 8px; }
+#communityView .post-input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 13px;
+  color: var(--c-ink);
+  font: 700 12px/1.4 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: .04em;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #d8cdb8;
+}
+#communityView .post-input::placeholder { color: #a49a9f; font-weight: 400; }
+#communityView .primary,
+#communityView .ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 22px;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: .14em;
+  white-space: nowrap;
+  transition: transform .15s var(--c-ease), background .2s;
+}
+#communityView .primary {
+  color: #2a1c05;
+  background: linear-gradient(100deg, #b98e4c, #f6e6bd 42%, #dcbd84 60%, #b98e4c);
+  box-shadow: 0 4px 0 #8a6428, 0 12px 20px -12px #dcbd84aa, inset 0 1.5px 0 #fff9;
+}
+#communityView .primary:active,
+#communityView .ghost:active { transform: translateY(2px) scale(.98); }
+#communityView .primary[disabled] { opacity: .45; cursor: default; transform: none; }
+#communityView .ghost {
+  color: #3a3140;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #e1d6c2;
+}
+#communityView .post-status {
+  min-height: 1.7em;
+  margin: 9px 2px 0;
+  color: var(--c-dim);
+  font-size: 11.5px;
+  line-height: 1.6;
+  letter-spacing: .06em;
+}
+#communityView .post-status.error { color: #a13c35; }
+#communityView .post-status.ok { color: #39774f; }
+#communityView .preview-slot { display: grid; justify-items: center; margin: 14px auto 0; }
+#communityView .preview-slot:empty { display: none; }
+#communityView .preview-slot .wall-card { width: min(100%, 270px); }
+#communityView .wall-head { display: flex; align-items: center; gap: 14px; margin: 24px 0 10px; }
+#communityView .wall-head h2 {
+  margin: 0;
+  color: var(--c-ink);
+  font-size: clamp(22px, 4vw, 28px);
+  font-weight: 750;
+  letter-spacing: .08em;
+}
+#communityView .wall-head:after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, #b98e4c, #b98e4c00);
+}
+#communityView .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+#communityView .filter-chip {
+  height: 30px;
+  padding: 0 15px;
+  border-radius: 99px;
+  color: var(--c-muted);
+  font-size: 11.5px;
+  font-weight: 750;
+  letter-spacing: .08em;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #e1d6c2;
+}
+#communityView .filter-chip[aria-pressed="true"] { color: #fff; background: #221b25; box-shadow: none; }
+#communityView .wall-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+#communityView .N { --slab: linear-gradient(160deg, #e4dccb, #cfc5b0); --chip: linear-gradient(90deg, #d9d1c1, #f3ede1, #d9d1c1); --chip-ink: #6a6256; --rd: #8d8678; }
+#communityView .R { --slab: linear-gradient(160deg, #4b82dc, #2a56a8); --chip: linear-gradient(90deg, #1d4590, #4a86e6, #1d4590); --chip-ink: #eef6ff; --rd: #2f62b8; }
+#communityView .SR { --slab: linear-gradient(160deg, #8d62e0, #5631a6); --chip: linear-gradient(90deg, #4f2796, #9c6cf0, #4f2796); --chip-ink: #f8efff; --rd: #6b3fc0; }
+#communityView .SSR { --slab: linear-gradient(115deg, #a8720e, #f3cf68 22%, #fff3c2 36%, #d99f2a 52%, #f7dc86 70%, #a8720e); --chip: linear-gradient(90deg, #a86c0d, #f6d470, #a86c0d); --chip-ink: #3a2500; --rd: #a9740f; }
+#communityView .UR { --slab: linear-gradient(115deg, #ff5fa2, #ffb74d 16%, #ffe76a 30%, #5fe3b0 46%, #56a8ff 62%, #b07bff 78%, #ff5fa2); --chip: var(--c-holo); --chip-ink: #2b1c40; --rd: #d6338a; }
+#communityView .wall-card {
+  position: relative;
+  min-width: 0;
+  padding: 8px 8px 0;
+  border-radius: 16px;
+  background: var(--slab, #e4dccb);
+  box-shadow: 0 2px 0 #f6f3ec, 0 3px 0 #c9c3b6, 0 18px 24px -14px #2a1c1070, 0 3px 7px #2a1c1030, inset 0 0 0 1px #ffffff66, inset 1.5px 2px 1px #ffffffd0;
+  animation: community-tile-in .5s var(--c-ease) both;
+}
+@keyframes community-tile-in { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: none; } }
+#communityView .community-card-thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 9px;
+  background: radial-gradient(circle at 20% 24%, #ffffff40 0 1px, transparent 1.6px) 0 0/42px 42px, radial-gradient(circle at 68% 62%, #ffffff2b 0 1px, transparent 1.6px) 0 0/58px 58px, radial-gradient(120% 90% at 50% 10%, #35305f 0%, #201b3b 55%, #141024 100%);
+  box-shadow: 0 0 0 1.5px #1c161f, 0 0 0 2.5px #ffffff8c;
+}
+#communityView .community-card-thumb canvas { width: 100%; height: 100%; display: block; object-fit: contain; image-rendering: pixelated; }
+#communityView .community-card-thumb .remote-portrait {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  pointer-events: none;
+}
+#communityView .community-card-thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(120deg, #ffffff2e 0%, #ffffff0d 20%, transparent 36%);
+  box-shadow: inset 0 2px 6px #00000080;
+}
+#communityView .community-card-thumb .rarity {
+  position: absolute;
+  left: 8px;
+  bottom: 7px;
+  z-index: 4;
+  padding: .2em .48em;
+  border-radius: 99px;
+  font-size: 9px;
+}
+#communityView .community-card-thumb .serial {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 4;
+  color: #fff;
+  font-size: 7.5px;
+  font-weight: 750;
+  letter-spacing: .08em;
+  text-shadow: 0 1px 3px #000c;
+}
+#communityView .wall-edition {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 4;
+  padding: 3px 7px;
+  border-radius: 4px;
+  color: #212a53;
+  font-size: 8.5px;
+  font-weight: 850;
+  letter-spacing: .1em;
+  background: linear-gradient(105deg, #aff2ea, #daecff 42%, #f8d1ec 72%, #fff0c5);
+  box-shadow: inset 0 0 0 1px #fff, 0 1px 5px #57448b50;
+}
+#communityView .wall-edition.misprint { color: #ffedcd; background: #351d30; box-shadow: -2px 1px #26b6cf, 2px -1px #e64f82; }
+#communityView .wall-record {
+  position: relative;
+  margin: 8px 0 8px;
+  padding: 9px 10px 8px;
+  border-radius: 7px;
+  background: repeating-linear-gradient(0deg, #00000008 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, #00000006 0 1px, transparent 1px 3px), linear-gradient(180deg, #fbf6ea, #f1e7d3);
+  box-shadow: 0 0 0 1.5px #1c161f, 0 0 0 2.5px #ffffff8c;
+}
+#communityView .wall-name { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+#communityView .wall-name strong { min-width: 0; overflow: hidden; font-size: 15px; font-weight: 750; white-space: nowrap; text-overflow: ellipsis; }
+#communityView .wall-score { flex: none; color: var(--rd, #8d8678); font-size: 15px; font-weight: 750; font-variant-numeric: tabular-nums; border-bottom: 1.5px dotted #221b2540; }
+#communityView .wall-origin { margin: 3px 0 0; overflow: hidden; color: var(--c-muted); font-size: 10.5px; white-space: nowrap; text-overflow: ellipsis; }
+#communityView .wall-rarity { display: inline-block; margin-right: 5px; padding: 0 5px; border-radius: 99px; color: var(--chip-ink); font-size: 8px; font-weight: 850; letter-spacing: .08em; line-height: 1.55; vertical-align: 1px; background: var(--chip); }
+#communityView .wall-code-row { display: flex; align-items: center; gap: 5px; margin-top: 8px; }
+#communityView .wall-code { flex: 1; min-width: 0; overflow: hidden; color: #6d5c43; font: 700 8.5px/1.4 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .02em; white-space: nowrap; text-overflow: ellipsis; }
+#communityView .copy-button { flex: none; height: 24px; padding: 0 8px; border-radius: 12px; color: #f6efdf; font-size: 9px; font-weight: 750; letter-spacing: .06em; background: linear-gradient(180deg, #3a3152, #1f1933); box-shadow: inset 0 1px 0 #ffffff2e; }
+#communityView .copy-button:active { transform: scale(.95); }
+#communityView .wall-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 7px; color: #8b8291; font-size: 9px; letter-spacing: .05em; }
+#communityView .wall-foot time { font-variant-numeric: tabular-nums; }
+#communityView .wall-state { padding: 42px 12px; color: var(--c-dim); font-size: 12px; letter-spacing: .1em; text-align: center; }
+#communityView .load-more { display: block; margin: 20px auto 0; height: 36px; padding: 0 20px; border-radius: 18px; color: #3a3140; font-size: 12px; letter-spacing: .14em; background: #fff; box-shadow: inset 0 0 0 1px #e1d6c2, 0 6px 12px -10px #3a2a1a80; }
+#communityView .community-footer { margin-top: 26px; padding: 16px 0 0; border-top: 1px solid #ded5c8; color: #8b8291; font-size: 10.5px; line-height: 1.8; letter-spacing: .04em; text-align: center; }
+#communityView .community-footer p { margin: 0; }
+@media (max-width: 600px) {
+  #communityView { padding-bottom: 20px; }
+  #communityView .wall-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  #communityView .wall-card { padding: 6px 6px 0; border-radius: 13px; }
+  #communityView .wall-record { margin: 6px 0 6px; padding: 8px; }
+  #communityView .wall-name strong { font-size: 13px; }
+  #communityView .wall-score { font-size: 13px; }
+  #communityView .post-row { flex-wrap: wrap; }
+  #communityView .post-input { flex: 1 1 100%; }
+  #communityView .primary, #communityView .ghost { flex: 1; height: 40px; }
+}
+@media (max-width: 380px) {
+  #communityView .wall-grid { grid-template-columns: 1fr; }
+  #communityView .wall-score { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #communityView .wall-card { animation: none; }
+}

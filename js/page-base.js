@@ -60,7 +60,7 @@
   var TAB = {
     'index.html':    { href: 'index.html',  ico: '🏠', txt: '主页', active: true },
     'ledger.html':   { href: 'ledger.html', ico: '📒', txt: '账本', active: true },
-    'community.html':{ href: null,          ico: '💬', txt: '社区', active: false },
+    'community.html':{ href: 'one-in-acg.html#community', ico: '💬', txt: '社区', active: true },
     'mine.html':     { href: 'mine.html',   ico: '👤', txt: '我的', active: true }
   };
 

@@ -1,0 +1,557 @@
+{
+  "series": "火影忍者",
+  "pack": "木叶首包",
+  "scope": "少年篇开端至中忍考试与木叶崩溃。含第七班早期波之国任务。",
+  "rarityRule": "N/R/SR 留给原创路人，SSR/UR 为原作角色。UR 按首包剧情核心与辨识度选择。",
+  "portraitPolicy": "图片字段用于出处核对。尚未确认可直接用于本游戏的整套美术许可，未下载或嵌入原图。",
+  "entries": [
+    {
+      "id": "naruto:naruto",
+      "name": "漩涡鸣人",
+      "sourceName": "漩渦鳴人",
+      "japaneseName": "うずまきナルト(少年篇)",
+      "rarity": "UR",
+      "group": "第七班",
+      "reason": "少年篇主角，首包最直观的招牌",
+      "portraits": [
+        {
+          "page": "https://naruto-game-sc.bn-ent.net/character/detail.php?c=chara001",
+          "imageReference": "https://naruto-game-sc.bn-ent.net/images/character/detail/chara001/ill.png",
+          "source": "万代南梦宫官方《究极风暴羁绊》角色图鉴",
+          "kind": "角色立绘",
+          "reuse": "仅作出处参考",
+          "version": "少年篇"
+        }
+      ],
+      "rosterReference": "https://zh.wikipedia.org/w/index.php?title=%E7%81%AB%E5%BD%B1%E5%BF%8D%E8%80%85%E8%A7%92%E8%89%B2%E5%88%97%E8%A1%A8&oldid=95677251#%E7%81%AB%E5%BD%B1"
+    },
+    {
+      "id": "naruto:sasuke",
+      "name": "宇智波佐助",
+      "sourceName": "宇智波佐助",
+      "japaneseName": "うちはサスケ(少年篇)",
+      "rarity": "UR",
+      "group": "第七班",
+      "reason": "第七班的另一条主线，保留少年篇造型",
+      "portraits": [
+        {
+          "page": "https://naruto-game-sc.bn-ent.net/character/detail.php?c=chara008",
+          "imageReference": "https://naruto-game-sc.bn-ent.net/images/character/detail/chara008/ill.png",
+          "source": "万代南梦宫官方《究极风暴羁绊》角色图鉴",
+          "kind": "角色立绘",
+          "reuse": "仅作出处参考",
+          "version": "少年篇"
+        }
+      ],
+      "rosterReference": "https://zh.wikipedia.org/w/index.php?title=%E7%81%AB%E5%BD%B1%E5%BF%8D%E8%80%85%E8%A7%92%E8%89%B2%E5%88%97%E8%A1%A8&oldid=95677251#%E7%AC%AC%E4%B8%83%E7%8F%AD%EF%BC%88%E5%8D%A1%E5%8D%A1%E8%A5%BF%E7%8F%AD%EF%BC%89"
+    },
+    {
+      "id": "naruto:kakashi",
+      "name": "旗木卡卡西",
+      "sourceName": "旗木卡卡西",
+      "japaneseName": "はたけカカシ",
+      "rarity": "UR",
+      "group": "第七班",
+      "reason": "带队上忍，贯穿任务与中忍考试",
+      "portraits": [
+        {
+          "page": "https://naruto-game-sc.bn-ent.net/character/detail.php?c=chara024",
+          "imageReference": "https://naruto-game-sc.bn-ent.net/images/character/detail/chara024/ill.png",
+          "source": "万代南梦宫官方《究极风暴羁绊》角色图鉴",
+          "kind": "角色立绘",
+          "reuse": "仅作出处参考",
+          "version": "通用造型参考"
+        }
+      ],
+      "rosterReference": "https://zh.wikipedia.org/w/index.php?title=%E7%81%AB%E5%BD%B1%E5%BF%8D%E8%80%85%E8%A7%92%E8%89%B2%E5%88%97%E8%A1%A8&oldid=95677251#%E7%81%AB%E5%BD%B1"
+    },
+    {
+      "id": "naruto:gaara",
+      "name": "我爱罗",
+      "sourceName": "我愛羅",
+      "japaneseName": "我愛羅(少年篇)",
+      "rarity": "UR",
+      "group": "砂隐",
+      "reason": "中忍考试的关键对手，给首包一个砂隐招牌",
+      "portraits": [
+        {
+          "page": "https://naruto-game-sc.bn-ent.net/character/detail.php?c=chara060",
+          "imageReference": "https://naruto-game-sc.bn-ent.net/images/character/detail/chara060/ill.png",
+          "source": "万代南梦宫官方《究极风暴羁绊》角色图鉴",
+          "kind": "角色立绘",
+          "reuse": "仅作出处参考",
+          "version": "少年篇"
+        }
+      ],
+      "rosterReference": "https://zh.wikipedia.org/w/index.php?title=%E7%81%AB%E5%BD%B1%E5%BF%8D%E8%80%85%E8%A7%92%E8%89%B2%E5%88%97%E8%A1%A8&oldid=95677251#%E9%A2%A8%E5%BD%B1"
+    },
+    {
+      "id": "naruto:orochimaru",
+      "name": "大蛇丸",
+      "sourceName": "大蛇丸",
+      "japaneseName": "大蛇丸",
+      "rarity": "UR",
+      "group": "音隐",
+      "reason": "死亡森林和木叶崩溃的核心反派",
+      "portraits": [
+        {
+          "page": "https://naruto-game-sc.bn-ent.net/character/detail.php?c=chara116",
+          "imageReference": "https://naruto-game-sc.bn-ent.net/images/character/detail/chara116/ill.png",
+          "source": "万代南梦宫官方《究极风暴羁绊》角色图鉴",
+          "kind": "角色立绘",
+          "reuse": "仅作出处参考",
+          "version": "通用造型参考"
+        }
+      ],
+      "rosterReference": "https://zh.wikipedia.org/w/index.php?title=%E7%81%AB%E5%BD%B1%E5%BF%8D%E8%80%85%E8%A7%92%E8%89%B2%E5%88%97%E8%A1%A8&oldid=95677251#%E9%9F%B3%E5%BF%8D%E9%A6%96%E9%A0%98"
+    },
+    {
+      "id": "naruto:jiraiya",
+      "name": "自来也",
+      "sourceName": "自來也",
+      "japaneseName": "自来也",
+      "rarity": "UR",
+      "group": "木叶",
+      "reason": "决赛前指导鸣人，代表木叶三忍的一条线",
+      "portraits": [
+        {
+          "page": "https://naruto-game-sc.bn-ent.net/character/detail.php?c=chara049",
+          "imageReference": "https://naruto-game-sc.bn-ent.net/images/character/detail/chara049/ill.png",
+          "source": "万代南梦宫官方《究极风暴羁绊》角色图鉴",
+          "kind": "角色立绘",
+          "reuse": "仅作出处参考",
+          "version": "通用造型参考"
+        }
+      ],
+      "rosterReference": "https://naruto-game-sc.bn-ent.net/character/detail.php?c=chara049"
+    },
+    {
+      "id": "naruto:hiruzen",
+      "name": "猿飞日斩",
+      "sourceName": "猿飛蒜山",
+      "japaneseName": "三代目火影 猿飛ヒルゼン",
+      "rarity": "UR",
+      "group": "木叶",
+      "reason": "第三代火影，木叶崩溃段落的核心人物",
+      "portraits": [
+        {
+          "page": "https://naruto-game-sc.bn-ent.net/character/detail.php?c=chara108",
+          "imageReference": "https://naruto-game-sc.bn-ent.net/images/character/detail/chara108/ill.png",
+          "source": "万代南梦宫官方《究极风暴羁绊》角色图鉴",
+          "kind": "角色立绘",
+          "reuse": "仅作出处参考",
+          "version": "通用造型参考"
+        }
+      ],
+      "rosterReference": "https://zh.wikipedia.org/w/index.php?title=%E7%81%AB%E5%BD%B1%E5%BF%8D%E8%80%85%E8%A7%92%E8%89%B2%E5%88%97%E8%A1%A8&oldid=95677251#%E7%81%AB%E5%BD%B1"
+    },
+    {
+      "id": "naruto:sakura",
+      "name": "春野樱",
+      "sourceName": "春野櫻",
+      "japaneseName": "春野サクラ(少年篇)",
+      "rarity": "SSR",
+      "group": "第七班",
+      "reason": "补齐初代第七班，采用少年篇造型",
+      "portraits": [
+        {
+          "page": "https://naruto-game-sc.bn-ent.net/character/detail.php?c=chara016",
+          "imageReference": "https://naruto-game-sc.bn-ent.net/images/character/detail/chara016/ill.png",
+          "source": "万代南梦宫官方《究极风暴羁绊》角色图鉴",
+          "kind": "角色立绘",
+          "reuse": "仅作出处参考",
+          "version": "少年篇"
+        }
+      ],
+      "rosterReference": "https://zh.wikipedia.org/w/index.php?title=%E7%81%AB%E5%BD%B1%E5%BF%8D%E8%80%85%E8%A7%92%E8%89%B2%E5%88%97%E8%A1%A8&oldid=95677251#%E7%AC%AC%E4%B8%83%E7%8F%AD%EF%BC%88%E5%8D%A1%E5%8D%A1%E8%A5%BF%E7%8F%AD%EF%BC%89"
+    },
+    {
+      "id": "naruto:shikamaru",
+      "name": "奈良鹿丸",
+      "sourceName": "奈良鹿丸",
+      "japaneseName": "奈良シカマル(少年篇)",
+      "rarity": "SSR",
+      "group": "第十班",
+      "reason": "决赛代表考生，天赋与队友易区分",
+      "portraits": [
+        {
+          "page": "https://naruto-game-sc.bn-ent.net/character/detail.php?c=chara033",
+          "imageReference": "https://naruto-game-sc.bn-ent.net/images/character/detail/chara033/ill.png",
+          "source": "万代南梦宫官方《究极风暴羁绊》角色图鉴",
+          "kind": "角色立绘",
+          "reuse": "仅作出处参考",
+          "version": "少年篇"
+        }
+      ],
+      "rosterReference": "https://zh.wikipedia.org/w/index.php?title=%E7%81%AB%E5%BD%B1%E5%BF%8D%E8%80%85%E8%A7%92%E8%89%B2%E5%88%97%E8%A1%A8&oldid=95677251#%E7%81%AB%E5%BD%B1"
+    },
+    {
+      "id": "naruto:ino",
+      "name": "山中井野",
+      "sourceName": "山中井野",
+      "japaneseName": "山中いの(少年篇)",
+      "rarity": "SSR",
+      "group": "第十班",
+      "reason": "第十班成员，与小樱的预选赛有代表性",
+      "portraits": [
+        {
+          "page": "https://naruto-game-sc.bn-ent.net/character/detail.php?c=chara031",
+          "imageReference": "https://naruto-game-sc.bn-ent.net/images/character/detail/chara031/ill.png",
+          "source": "万代南梦宫官方《究极风暴羁绊》角色图鉴",
+          "kind": "角色立绘",
+          "reuse": "仅作出处参考",
+          "version": "少年篇"
+        }
+      ],
+      "rosterReference": "https://zh.wikipedia.org/w/index.php?title=%E7%81%AB%E5%BD%B1%E5%BF%8D%E8%80%85%E8%A7%92%E8%89%B2%E5%88%97%E8%A1%A8&oldid=95677251#%E7%AC%AC%E5%8D%81%E7%8F%AD%EF%BC%88%E9%98%BF%E6%96%AF%E7%91%AA%E7%8F%AD%EF%BC%89"
+    },
+    {
+      "id": "naruto:choji",
+      "name": "秋道丁次",
+      "sourceName": "秋道丁次",
+      "japaneseName": "秋道チョウジ(少年篇)",
+      "rarity": "SSR",
+      "group": "第十班",
+      "reason": "补齐猪鹿蝶，拥有不同的角色特征",
+      "portraits": [
+        {
+          "page": "https://naruto-game-sc.bn-ent.net/character/detail.php?c=chara035",
+          "imageReference": "https://naruto-game-sc.bn-ent.net/images/character/detail/chara035/ill.png",
+          "source": "万代南梦宫官方《究极风暴羁绊》角色图鉴",
+          "kind": "角色立绘",
+          "reuse": "仅作出处参考",
+          "version": "少年篇"
+        }
+      ],
+      "rosterReference": "https://zh.wikipedia.org/w/index.php?title=%E7%81%AB%E5%BD%B1%E5%BF%8D%E8%80%85%E8%A7%92%E8%89%B2%E5%88%97%E8%A1%A8&oldid=95677251#%E7%AC%AC%E5%8D%81%E7%8F%AD%EF%BC%88%E9%98%BF%E6%96%AF%E7%91%AA%E7%8F%AD%EF%BC%89"
+    },
+    {
+      "id": "naruto:hinata",
+      "name": "日向雏田",
+      "sourceName": "日向雛田",
+      "japaneseName": "日向ヒナタ(少年篇)",
+      "rarity": "SSR",
+      "group": "第八班",
+      "reason": "第八班成员，和宁次的预选赛代表日向一线",
+      "portraits": [
+        {
+          "page": "https://naruto-game-sc.bn-ent.net/character/detail.php?c=chara037",
+          "imageReference": "https://naruto-game-sc.bn-ent.net/images/character/detail/chara037/ill.png",
+          "source": "万代南梦宫官方《究极风暴羁绊》角色图鉴",
+          "kind": "角色立绘",
+          "reuse": "仅作出处参考",
+          "version": "少年篇"
+        }
+      ],
+      "rosterReference": "https://zh.wikipedia.org/w/index.php?title=%E7%81%AB%E5%BD%B1%E5%BF%8D%E8%80%85%E8%A7%92%E8%89%B2%E5%88%97%E8%A1%A8&oldid=95677251#%E7%AC%AC%E5%85%AB%E7%8F%AD%EF%BC%88%E7%B4%85%E7%8F%AD%EF%BC%89"
+    },
+    {
+      "id": "naruto:kiba",
+      "name": "犬冢牙",
+      "sourceName": "犬塚牙",
+      "japaneseName": "犬塚キバ(少年篇)",
+      "rarity": "SSR",
+      "group": "第八班",
+      "reason": "连同赤丸作为这张卡的伙伴表现",
+      "portraits": [
+        {
+          "page": "https://naruto-game-sc.bn-ent.net/character/detail.php?c=chara040",
+          "imageReference": "https://naruto-game-sc.bn-ent.net/images/character/detail/chara040/ill.png",
+          "source": "万代南梦宫官方《究极风暴羁绊》角色图鉴",
+          "kind": "角色立绘",
+          "reuse": "仅作出处参考",
+          "version": "少年篇"
+        }
+      ],
+      "rosterReference": "https://zh.wikipedia.org/w/index.php?title=%E7%81%AB%E5%BD%B1%E5%BF%8D%E8%80%85%E8%A7%92%E8%89%B2%E5%88%97%E8%A1%A8&oldid=95677251#%E7%AC%AC%E5%85%AB%E7%8F%AD%EF%BC%88%E7%B4%85%E7%8F%AD%EF%BC%89"
+    },
+    {
+      "id": "naruto:shino",
+      "name": "油女志乃",
+      "sourceName": "油女志乃",
+      "japaneseName": "油女シノ(少年篇)",
+      "rarity": "SSR",
+      "group": "第八班",
+      "reason": "给第八班补齐识别度鲜明的虫术角色",
+      "portraits": [
+        {
+          "page": "https://naruto-game-sc.bn-ent.net/character/detail.php?c=chara042",
+          "imageReference": "https://naruto-game-sc.bn-ent.net/images/character/detail/chara042/ill.png",
+          "source": "万代南梦宫官方《究极风暴羁绊》角色图鉴",
+          "kind": "角色立绘",
+          "reuse": "仅作出处参考",
+          "version": "少年篇"
+        }
+      ],
+      "rosterReference": "https://zh.wikipedia.org/w/index.php?title=%E7%81%AB%E5%BD%B1%E5%BF%8D%E8%80%85%E8%A7%92%E8%89%B2%E5%88%97%E8%A1%A8&oldid=95677251#%E7%AC%AC%E5%85%AB%E7%8F%AD%EF%BC%88%E7%B4%85%E7%8F%AD%EF%BC%89"
+    },
+    {
+      "id": "naruto:lee",
+      "name": "李洛克",
+      "sourceName": "李洛克",
+      "japaneseName": "ロック・リー(少年篇)",
+      "rarity": "SSR",
+      "group": "第三班",
+      "reason": "与我爱罗的预选赛是少年篇代表段落",
+      "portraits": [
+        {
+          "page": "https://naruto-game-sc.bn-ent.net/character/detail.php?c=chara025",
+          "imageReference": "https://naruto-game-sc.bn-ent.net/images/character/detail/chara025/ill.png",
+          "source": "万代南梦宫官方《究极风暴羁绊》角色图鉴",
+          "kind": "角色立绘",
+          "reuse": "仅作出处参考",
+          "version": "少年篇"
+        }
+      ],
+      "rosterReference": "https://zh.wikipedia.org/w/index.php?title=%E7%81%AB%E5%BD%B1%E5%BF%8D%E8%80%85%E8%A7%92%E8%89%B2%E5%88%97%E8%A1%A8&oldid=95677251#%E7%AC%AC%E4%B8%89%E7%8F%AD%EF%BC%88%E5%87%B1%E7%8F%AD%EF%BC%89"
+    },
+    {
+      "id": "naruto:neji",
+      "name": "日向宁次",
+      "sourceName": "日向寧次",
+      "japaneseName": "日向ネジ(少年篇)",
+      "rarity": "SSR",
+      "group": "第三班",
+      "reason": "日向家与决赛线的关键角色",
+      "portraits": [
+        {
+          "page": "https://naruto-game-sc.bn-ent.net/character/detail.php?c=chara027",
+          "imageReference": "https://naruto-game-sc.bn-ent.net/images/character/detail/chara027/ill.png",
+          "source": "万代南梦宫官方《究极风暴羁绊》角色图鉴",
+          "kind": "角色立绘",
+          "reuse": "仅作出处参考",
+          "version": "少年篇"
+        }
+      ],
+      "rosterReference": "https://zh.wikipedia.org/w/index.php?title=%E7%81%AB%E5%BD%B1%E5%BF%8D%E8%80%85%E8%A7%92%E8%89%B2%E5%88%97%E8%A1%A8&oldid=95677251#%E7%AC%AC%E4%B8%89%E7%8F%AD%EF%BC%88%E5%87%B1%E7%8F%AD%EF%BC%89"
+    },
+    {
+      "id": "naruto:tenten",
+      "name": "天天",
+      "sourceName": "天天",
+      "japaneseName": "テンテン(少年篇)",
+      "rarity": "SSR",
+      "group": "第三班",
+      "reason": "补齐第三班，忍具使用有鲜明辨识度",
+      "portraits": [
+        {
+          "page": "https://naruto-game-sc.bn-ent.net/character/detail.php?c=chara029",
+          "imageReference": "https://naruto-game-sc.bn-ent.net/images/character/detail/chara029/ill.png",
+          "source": "万代南梦宫官方《究极风暴羁绊》角色图鉴",
+          "kind": "角色立绘",
+          "reuse": "仅作出处参考",
+          "version": "少年篇"
+        }
+      ],
+      "rosterReference": "https://zh.wikipedia.org/w/index.php?title=%E7%81%AB%E5%BD%B1%E5%BF%8D%E8%80%85%E8%A7%92%E8%89%B2%E5%88%97%E8%A1%A8&oldid=95677251#%E7%AC%AC%E4%B8%89%E7%8F%AD%EF%BC%88%E5%87%B1%E7%8F%AD%EF%BC%89"
+    },
+    {
+      "id": "naruto:guy",
+      "name": "迈特凯",
+      "sourceName": "邁特・凱",
+      "japaneseName": "マイト・ガイ",
+      "rarity": "SSR",
+      "group": "第三班",
+      "reason": "第三班领队，与李洛克的师徒关系鲜明",
+      "portraits": [
+        {
+          "page": "https://naruto-game-sc.bn-ent.net/character/detail.php?c=chara044",
+          "imageReference": "https://naruto-game-sc.bn-ent.net/images/character/detail/chara044/ill.png",
+          "source": "万代南梦宫官方《究极风暴羁绊》角色图鉴",
+          "kind": "角色立绘",
+          "reuse": "仅作出处参考",
+          "version": "通用造型参考"
+        }
+      ],
+      "rosterReference": "https://zh.wikipedia.org/w/index.php?title=%E7%81%AB%E5%BD%B1%E5%BF%8D%E8%80%85%E8%A7%92%E8%89%B2%E5%88%97%E8%A1%A8&oldid=95677251#%E7%AC%AC%E4%B8%89%E7%8F%AD%EF%BC%88%E5%87%B1%E7%8F%AD%EF%BC%89"
+    },
+    {
+      "id": "naruto:asuma",
+      "name": "猿飞阿斯玛",
+      "sourceName": "猿飛阿斯瑪",
+      "japaneseName": "猿飛アスマ",
+      "rarity": "SSR",
+      "group": "第十班",
+      "reason": "第十班领队，补齐木叶同期班组",
+      "portraits": [
+        {
+          "page": "https://naruto-game-sc.bn-ent.net/character/detail.php?c=chara045",
+          "imageReference": "https://naruto-game-sc.bn-ent.net/images/character/detail/chara045/ill.png",
+          "source": "万代南梦宫官方《究极风暴羁绊》角色图鉴",
+          "kind": "角色立绘",
+          "reuse": "仅作出处参考",
+          "version": "通用造型参考"
+        }
+      ],
+      "rosterReference": "https://zh.wikipedia.org/w/index.php?title=%E7%81%AB%E5%BD%B1%E5%BF%8D%E8%80%85%E8%A7%92%E8%89%B2%E5%88%97%E8%A1%A8&oldid=95677251#%E7%AC%AC%E5%8D%81%E7%8F%AD%EF%BC%88%E9%98%BF%E6%96%AF%E7%91%AA%E7%8F%AD%EF%BC%89"
+    },
+    {
+      "id": "naruto:kurenai",
+      "name": "夕日红",
+      "sourceName": "夕日紅",
+      "japaneseName": "夕日紅",
+      "rarity": "SSR",
+      "group": "第八班",
+      "reason": "第八班领队，给木叶教师阵容补上幻术侧",
+      "portraits": [
+        {
+          "page": "https://naruto-game-sc.bn-ent.net/character/detail.php?c=new13",
+          "imageReference": "https://naruto-game-sc.bn-ent.net/images/character/detail/new13/ill.png",
+          "source": "万代南梦宫官方《究极风暴羁绊》角色图鉴",
+          "kind": "角色立绘",
+          "reuse": "仅作出处参考",
+          "version": "通用造型参考"
+        }
+      ],
+      "rosterReference": "https://zh.wikipedia.org/w/index.php?title=%E7%81%AB%E5%BD%B1%E5%BF%8D%E8%80%85%E8%A7%92%E8%89%B2%E5%88%97%E8%A1%A8&oldid=95677251#%E7%AC%AC%E5%85%AB%E7%8F%AD%EF%BC%88%E7%B4%85%E7%8F%AD%EF%BC%89"
+    },
+    {
+      "id": "naruto:iruka",
+      "name": "海野伊鲁卡",
+      "sourceName": "海野伊魯卡",
+      "japaneseName": "うみのイルカ",
+      "rarity": "SSR",
+      "group": "忍者学校",
+      "reason": "少年篇开端的重要老师，也能带出忍校路人",
+      "portraits": [
+        {
+          "page": "https://naruto-game-sc.bn-ent.net/character/detail.php?c=chara048",
+          "imageReference": "https://naruto-game-sc.bn-ent.net/images/character/detail/chara048/ill.png",
+          "source": "万代南梦宫官方《究极风暴羁绊》角色图鉴",
+          "kind": "角色立绘",
+          "reuse": "仅作出处参考",
+          "version": "通用造型参考"
+        }
+      ],
+      "rosterReference": "https://naruto-game-sc.bn-ent.net/character/detail.php?c=chara048"
+    },
+    {
+      "id": "naruto:anko",
+      "name": "御手洗红豆",
+      "sourceName": "御手洗紅豆",
+      "japaneseName": "みたらしアンコ",
+      "rarity": "SSR",
+      "group": "中忍考试",
+      "reason": "第二场考试的考官，死亡森林段落锚点",
+      "portraits": [
+        {
+          "page": "https://naruto.fandom.com/wiki/Anko_Mitarashi",
+          "source": "Narutopedia「Appearance」",
+          "kind": "少年篇人物外观参考",
+          "reuse": "仅作出处参考",
+          "version": "少年篇造型参考"
+        },
+        {
+          "page": "https://strategywiki.org/wiki/Category:Naruto:_Clash_of_Ninja_images",
+          "fileName": "Naruto CoN artwork Anko Mitarashi.png",
+          "source": "StrategyWiki 的《Naruto: Clash of Ninja》图像索引",
+          "kind": "单人立绘文件索引",
+          "version": "少年篇造型参考",
+          "reuse": "仅作出处参考"
+        }
+      ],
+      "rosterReference": "https://naruto-official.com/anime/naruto1/list/01_251"
+    },
+    {
+      "id": "naruto:kabuto",
+      "name": "药师兜",
+      "sourceName": "藥師兜",
+      "japaneseName": "薬師カブト",
+      "rarity": "SSR",
+      "group": "音隐",
+      "reason": "从考生身份切入的剧情关键人物",
+      "portraits": [
+        {
+          "page": "https://naruto-game-sc.bn-ent.net/character/detail.php?c=chara117",
+          "imageReference": "https://naruto-game-sc.bn-ent.net/images/character/detail/chara117/ill.png",
+          "source": "万代南梦宫官方《究极风暴羁绊》角色图鉴",
+          "kind": "角色立绘",
+          "reuse": "仅作出处参考",
+          "version": "通用造型参考"
+        }
+      ],
+      "rosterReference": "https://zh.wikipedia.org/w/index.php?title=%E7%81%AB%E5%BD%B1%E5%BF%8D%E8%80%85%E8%A7%92%E8%89%B2%E5%88%97%E8%A1%A8&oldid=95677251#%E9%9F%B3%E5%BF%8D"
+    },
+    {
+      "id": "naruto:temari",
+      "name": "手鞠",
+      "sourceName": "奈良手鞠",
+      "japaneseName": "テマリ(少年篇)",
+      "rarity": "SSR",
+      "group": "砂隐",
+      "reason": "砂隐姐弟组和鹿丸决赛线",
+      "portraits": [
+        {
+          "page": "https://naruto-game-sc.bn-ent.net/character/detail.php?c=chara065",
+          "imageReference": "https://naruto-game-sc.bn-ent.net/images/character/detail/chara065/ill.png",
+          "source": "万代南梦宫官方《究极风暴羁绊》角色图鉴",
+          "kind": "角色立绘",
+          "reuse": "仅作出处参考",
+          "version": "少年篇"
+        }
+      ],
+      "rosterReference": "https://zh.wikipedia.org/w/index.php?title=%E7%81%AB%E5%BD%B1%E5%BF%8D%E8%80%85%E8%A7%92%E8%89%B2%E5%88%97%E8%A1%A8&oldid=95677251#%E7%A0%82%E5%BF%8D"
+    },
+    {
+      "id": "naruto:kankuro",
+      "name": "勘九郎",
+      "sourceName": "勘九郎",
+      "japaneseName": "カンクロウ(少年篇)",
+      "rarity": "SSR",
+      "group": "砂隐",
+      "reason": "补齐砂隐三人组，傀儡造型与其他卡有区分",
+      "portraits": [
+        {
+          "page": "https://naruto-game-sc.bn-ent.net/character/detail.php?c=chara063",
+          "imageReference": "https://naruto-game-sc.bn-ent.net/images/character/detail/chara063/ill.png",
+          "source": "万代南梦宫官方《究极风暴羁绊》角色图鉴",
+          "kind": "角色立绘",
+          "reuse": "仅作出处参考",
+          "version": "少年篇"
+        }
+      ],
+      "rosterReference": "https://zh.wikipedia.org/w/index.php?title=%E7%81%AB%E5%BD%B1%E5%BF%8D%E8%80%85%E8%A7%92%E8%89%B2%E5%88%97%E8%A1%A8&oldid=95677251#%E7%A0%82%E5%BF%8D"
+    },
+    {
+      "id": "naruto:zabuza",
+      "name": "桃地再不斩",
+      "sourceName": "桃地再不斬",
+      "japaneseName": "桃地再不斬",
+      "rarity": "SSR",
+      "group": "波之国任务",
+      "reason": "少年篇首个重要任务的对手",
+      "portraits": [
+        {
+          "page": "https://naruto-game-sc.bn-ent.net/character/detail.php?c=chara073",
+          "imageReference": "https://naruto-game-sc.bn-ent.net/images/character/detail/chara073/ill.png",
+          "source": "万代南梦宫官方《究极风暴羁绊》角色图鉴",
+          "kind": "角色立绘",
+          "reuse": "仅作出处参考",
+          "version": "通用造型参考"
+        }
+      ],
+      "rosterReference": "https://zh.wikipedia.org/w/index.php?title=%E7%81%AB%E5%BD%B1%E5%BF%8D%E8%80%85%E8%A7%92%E8%89%B2%E5%88%97%E8%A1%A8&oldid=95677251#%E5%BF%8D%E5%88%80%E4%B8%83%E4%BA%BA%E7%9C%BE"
+    },
+    {
+      "id": "naruto:haku",
+      "name": "白",
+      "sourceName": "白",
+      "japaneseName": "白",
+      "rarity": "SSR",
+      "group": "波之国任务",
+      "reason": "与再不斩成组，保留波之国篇代表人物",
+      "portraits": [
+        {
+          "page": "https://naruto-game-sc.bn-ent.net/character/detail.php?c=chara074",
+          "imageReference": "https://naruto-game-sc.bn-ent.net/images/character/detail/chara074/ill.png",
+          "source": "万代南梦宫官方《究极风暴羁绊》角色图鉴",
+          "kind": "角色立绘",
+          "reuse": "仅作出处参考",
+          "version": "通用造型参考"
+        }
+      ],
+      "rosterReference": "https://zh.wikipedia.org/w/index.php?title=%E7%81%AB%E5%BD%B1%E5%BF%8D%E8%80%85%E8%A7%92%E8%89%B2%E5%88%97%E8%A1%A8&oldid=95677251#%E9%9C%A7%E5%BF%8D"
+    }
+  ],
+  "rosterSource": "naruto-roster.json"
+}
