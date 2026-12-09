@@ -9,6 +9,7 @@
   const loadMore = document.getElementById('loadMore');
   const wallFilters = document.getElementById('wallFilters');
   const codeInput = document.getElementById('codeInput');
+  const postMessage = document.getElementById('postMessage');
   const previewButton = document.getElementById('previewButton');
   const postButton = document.getElementById('postButton');
   const postStatus = document.getElementById('postStatus');
@@ -42,8 +43,9 @@
     let base;
     try { base = window.oneInAcgPerson(decoded.id); } catch { return null; }
     if (!base) return null;
+    if (base.legendary && !decoded.legendary || decoded.legendary && base.tier !== 4) return null;
     if (!(base.tier === 4 || decoded.edition)) return null;
-    const person = { ...base };
+    const person = { ...base, legendary: decoded.legendary };
     if (decoded.edition) {
       person.edition = decoded.edition;
       if (decoded.printId) person.printId = decoded.printId;
@@ -66,14 +68,20 @@
     return `NO. ${pad(entry.person.id)}${entry.edition === 'misprint' && entry.printId ? ` · M-${entry.printId.toUpperCase()}` : ''}`;
   }
 
-  function makeCard(entry, { preview = false, postedAt = 0 } = {}) {
-    const rarity = RARITY[entry.tier] || 'N';
+  function makeCard(entry, { preview = false, postedAt = 0, message = '' } = {}) {
+    const rarity = entry.person.legendary ? 'LR' : RARITY[entry.tier] || 'N';
     const article = document.createElement('article');
     article.className = `wall-card ${rarity}`;
     if (preview) article.classList.add('wall-preview');
     article.innerHTML = `<div class="community-card-thumb"><canvas width="336" height="176" aria-hidden="true"></canvas><span class="rarity ${rarity}">${rarity}</span>${entry.edition ? `<span class="wall-edition${entry.edition === 'misprint' ? ' misprint' : ''}">${EDITION_LABEL[entry.edition]}</span>` : ''}<span class="serial">${esc(serialOf(entry))}</span></div>
-      <div class="wall-record"><div class="wall-name"><strong>${esc(entry.name)}</strong><span class="wall-score">${Number.isFinite(entry.person.score) ? entry.person.score : ''}</span></div><p class="wall-origin"><span class="wall-rarity ${rarity}">${rarity}</span>${esc(entry.origin)}</p><div class="wall-code-row"><code class="wall-code" title="${esc(entry.code)}">${esc(entry.code)}</code><button type="button" class="copy-button" data-copy="${esc(entry.code)}">复制</button></div><div class="wall-foot"><time>${esc(timeText(postedAt))}</time><span>${preview ? '预览' : '匿名分享'}</span></div></div>`;
+      <div class="wall-record"><div class="wall-name"><strong>${esc(entry.name)}</strong><span class="wall-score">${!entry.person.legendary && Number.isFinite(entry.person.score) ? entry.person.score : ''}</span></div><p class="wall-origin"><span class="wall-rarity ${rarity}">${rarity}</span>${esc(entry.origin)}</p><div class="wall-code-row"><code class="wall-code" title="${esc(entry.code)}">${esc(entry.code)}</code><button type="button" class="copy-button" data-copy="${esc(entry.code)}">复制</button></div><div class="wall-foot"><time>${esc(timeText(postedAt))}</time><span>${preview ? '预览' : '匿名分享'}</span></div></div>`;
     const canvas = article.querySelector('canvas');
+    if (message) {
+      const note = document.createElement('p');
+      note.className = 'wall-message';
+      note.textContent = message;
+      article.querySelector('.wall-foot').before(note);
+    }
     try {
       window.oneInAcg.paintPortrait(canvas, entry.person);
       window.oneInAcg.mountRemotePortrait(canvas, entry.person);
@@ -90,13 +98,14 @@
     if (!raw) { setStatus(''); return; }
     const entry = resolveCode(raw);
     if (!entry) {
-      setStatus('无法识别，或这张卡不是 UR / 闪卡 / 错版卡。', 'error');
+      setStatus('无法识别，或这张卡不是 LR / UR / 闪卡 / 错版卡。', 'error');
       return;
     }
     state.preview = entry;
     codePreview.append(makeCard(entry, { preview: true }));
     postButton.disabled = false;
-    setStatus(entry.edition ? `已识别：${entry.name} · ${EDITION_LABEL[entry.edition]}` : `已识别：${entry.name} · ${RARITY[entry.tier]}`, 'ok');
+    const grade = entry.person.legendary ? 'LR' : RARITY[entry.tier];
+    setStatus(`已识别：${entry.name} · ${grade}${entry.edition ? ' · '+EDITION_LABEL[entry.edition] : ''}`, 'ok');
   }
 
   function renderPosts(posts) {
@@ -105,8 +114,8 @@
       const entry = resolveCode(post.code);
       if (!entry) continue;
       const kind = entry.kind;
-      if (state.filter !== 'all' && kind !== state.filter) continue;
-      wallGrid.append(makeCard(entry, { postedAt: post.created_at }));
+      if (state.filter !== 'all' && kind !== state.filter && state.filter !== entry.edition) continue;
+      wallGrid.append(makeCard(entry, { postedAt: post.created_at, message: post.message }));
       appended++;
     }
     return appended;
@@ -146,6 +155,12 @@
     if (!state.preview) updatePreview();
     const entry = state.preview;
     if (!entry) return;
+    const message = postMessage.value.trim();
+    if (Array.from(message).length > 20) {
+      setStatus('留言须在 20 字以内。', 'error');
+      postMessage.focus();
+      return;
+    }
     postButton.disabled = true;
     previewButton.disabled = true;
     setStatus('正在发布到展示墙…');
@@ -154,12 +169,14 @@
       form.append('action', 'create');
       form.append('code', entry.code);
       form.append('kind', entry.kind);
+      form.append('message', message);
       const response = await fetch(API, { method: 'POST', body: form, headers: { Accept: 'application/json' } });
       let data;
       try { data = await response.json(); } catch { throw new Error('展示墙服务暂时不可用。'); }
       if (!response.ok || !data.ok) throw new Error(data.error || '发布失败');
       setStatus('已发布到展示墙。', 'ok');
       codeInput.value = '';
+      postMessage.value = '';
       state.preview = null;
       codePreview.replaceChildren();
       postButton.disabled = true;

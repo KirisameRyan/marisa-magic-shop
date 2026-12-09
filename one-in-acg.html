@@ -1080,7 +1080,7 @@ body:not(.kbd) .pouch:focus-visible{outline:none}
 #homeView.home-entered,#homeView.home-entered .tray-wrap{animation:none}
 #homeView.home-entered .tray-pack:not(.tray-new):not(.landed){animation:none}
 /* Chest collection lock: invisible, no changes to the artwork. */
-body.chest-collecting::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:auto;touch-action:none;cursor:wait}
+body.chest-collecting{cursor:wait}
 /* Home taps must target the stable button, not the moving artwork inside it. */
 .home-entries .entry>*,#levelChest>*,#levelInfo>*,#soundButton>*,.foot-left button>*{pointer-events:none}
 /* language */
@@ -1218,7 +1218,7 @@ html,body{overscroll-behavior:none;touch-action:pan-x pan-y;overflow-x:hidden}
 .chest-flight{position:fixed;left:0;top:0;z-index:60;pointer-events:none;object-fit:contain;transform-origin:center;filter:drop-shadow(0 5px 4px #3a2a1a40);width:0;height:0}
 @media (pointer:coarse){.card.tilting,.card.rest{--rx:0deg!important;--ry:0deg!important}.card-stage .aura{filter:blur(10px)}}
 
-/* Shared tab bar: one persistent DOM, only the content viewport scrolls. */
+/* Tabs and multi-draw results scroll inside the content viewport. */
 html.tab-layout,html.tab-layout body{height:100%;overflow:hidden;overscroll-behavior:none}
 html.tab-layout #frame{height:100vh;height:100dvh;min-height:0;overflow:hidden}
 html.tab-layout #frame>main{flex:1 1 0;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -1309,6 +1309,8 @@ body.fresh .multi-row{visibility:hidden}
 .multi-meta{display:block;min-width:0;margin:5px 2px 0}
 .multi-meta strong{display:block;overflow:hidden;font-size:11.5px;font-weight:750;white-space:nowrap;text-overflow:ellipsis}
 .multi-meta small{display:block;margin-top:1px;overflow:hidden;color:#8a7e82;font-size:9px;white-space:nowrap;text-overflow:ellipsis}
+.multi-meta [data-draw-rank]{white-space:normal}
+[data-draw-rank][hidden]{display:none}
 .multi-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:100px;padding:7px;border-radius:11px;color:#8a5a1c;font-size:9.5px;font-weight:750;line-height:1.3;text-align:center;background:linear-gradient(180deg,#fff6d8,#f3d488);box-shadow:inset 0 0 0 1px #c69a3b,0 2px 0 #e8dcc7}
 .multi-drop canvas{width:48px;height:56px;object-fit:contain}
 .multi-actions{display:flex;gap:8px;margin:18px 0 0}
@@ -1387,6 +1389,63 @@ body.fresh .multi-row{visibility:hidden}
 @keyframes edition-misprint-register{0%{opacity:0;clip-path:inset(0 0 100% 0)}35%{opacity:.75;clip-path:inset(12% 0 25% 0)}100%{opacity:0;clip-path:inset(72% 0 0 0)}}
 @keyframes edition-misprint-entry{0%{opacity:0;transform:translate(-14px,26px) rotate(-5deg)}35%{opacity:1;transform:translate(8px,-3px) rotate(2deg)}56%{transform:translate(-4px,2px) rotate(-1deg)}100%{transform:none}}
 @media(prefers-reduced-motion:reduce){.card-edition-effect,.edition-misprint.reveal-0 .card-body{animation:none}}
+</style>
+<style>
+.rarity.LR{color:#ffe9a9;background:#153c40;box-shadow:inset 0 0 0 1px #d5b56e;letter-spacing:.12em}
+.rarity-frame.LR{--slab:#102f35;--edge:#d6bb7d;--edge2:#214b4e}
+.card.lr-card .card-body{animation:none;transition:transform .7s cubic-bezier(.22,.8,.32,1)}
+.card.lr-card.turned .card-body{transform:rotateY(180deg)}
+.card.lr-card.reveal-0:not(.turned) .card-inner{animation:lr-arrive .72s both cubic-bezier(.18,.82,.25,1)}
+@keyframes lr-arrive{0%{opacity:0;transform:translateY(9%) scale(.56);filter:brightness(2)}62%{opacity:1;transform:translateY(-2%) scale(1.065);filter:brightness(1.18)}100%{opacity:1;transform:none;filter:none}}
+.lr-projection{position:fixed;inset:0;z-index:30;overflow:hidden;pointer-events:none}
+.lr-beam,.lr-wave{position:absolute;top:50%;left:50%;pointer-events:none}
+.lr-beam{width:0;height:0;rotate:var(--angle)}
+.lr-beam::after{content:'';position:absolute;top:calc(var(--beam-width) / -2);width:var(--length);height:var(--beam-width);border-radius:999px;background:linear-gradient(90deg,transparent,#fff 26%,#fff 65%,transparent);filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 12px #ffffffa0) drop-shadow(0 0 22px #ffffff50);transform-origin:left center;animation:lr-beam-out var(--time) var(--wait) both ease-out}
+.lr-wave{width:20vmin;height:20vmin;border:2px solid #fff;border-radius:50%;box-shadow:inset 0 0 4px #fff,inset 0 0 11px #ffffff75,0 0 5px #fff,0 0 15px #ffffff90;animation:lr-wave-out var(--time) var(--wait) both ease-out}
+.lr-core{position:absolute;top:50%;left:50%;width:34vmin;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff 0%,#ffffffa0 9%,#ffffff3b 27%,transparent 66%);animation:lr-core-flare var(--time) ease-out both}
+@keyframes lr-core-flare{0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}18%{opacity:var(--flare);transform:translate(-50%,-50%) scale(.85)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.65)}}
+@keyframes lr-beam-out{0%{opacity:0;transform:translateX(0) scaleX(.08)}18%{opacity:1}100%{opacity:0;transform:translateX(43vmax) scaleX(.68)}}
+@keyframes lr-wave-out{0%{opacity:0;transform:translate(-50%,-50%) scale(.1)}17%{opacity:.92}100%{opacity:0;transform:translate(-50%,-50%) scale(var(--wave-scale))}}
+.lr-card .lr-face{color:#fff4d1;background:radial-gradient(ellipse at 50% 25%,#285255,#0e2d33 62%,#071d23);border:2px solid #d6bb7d}
+.lr-card .lr-face::before,.lr-card .lr-face::after{display:none}
+.lr-face .portrait{flex:1 1 100%;margin:5px;min-height:0;border-radius:9px;box-shadow:none}
+.lr-face .portrait canvas{object-fit:contain;image-rendering:auto}
+.lr-face .remote-portrait{height:91%;object-position:center top}
+.lr-front-name{position:absolute;left:5px;right:5px;bottom:5px;padding:13cqi 6cqi 6cqi;background:linear-gradient(transparent,#081d23 45%);text-align:center;z-index:2}
+.lr-front-name h2,.lr-back-name{font-size:clamp(18px,10cqi,32px);line-height:1.08;margin:.22em 0;overflow-wrap:anywhere}
+.lr-front-name small,.lr-back small{color:#e4c889;letter-spacing:.1em;font-size:clamp(9px,4cqi,13px)}
+.lr-mark{position:absolute;top:5%;left:7%;z-index:3;font-size:clamp(13px,6cqi,20px);padding:4px 8px}
+.lr-back{position:absolute;inset:0;transform:rotateY(180deg);backface-visibility:hidden;border:2px solid #d6bb7d;border-radius:13px;display:grid;place-items:center;text-align:center;padding:8%;color:#fff4d1;background:repeating-linear-gradient(125deg,#efd99417 0 1px,transparent 1px 15px),radial-gradient(ellipse,#286067,#0b2b32 66%)}
+.lr-back::before{content:'';position:absolute;inset:7%;border:1px solid #d6bb7d80;border-radius:8px;pointer-events:none}
+.lr-back .lr-emblem{display:block;font:700 clamp(32px,20cqi,66px) Georgia,serif;color:#edcf8b;margin-bottom:5%}
+.lr-back .lr-back-name{font-size:clamp(17px,8cqi,27px)}
+.lr-back p{margin:.4em 0}
+.lr-back .lr-bio{margin:.65em auto;max-width:21em;font-size:clamp(11px,5cqi,15px);line-height:1.5}
+.lr-back .lr-art-credit{font-size:clamp(10px,4.5cqi,13px);line-height:1.4}
+.lr-back{grid-template-rows:minmax(0,1fr)}
+.lr-back>div{position:relative;max-height:100%;min-height:0;overflow:auto;overscroll-behavior:contain;width:100%;padding:4% 3%}
+.lr-back .lr-emblem{font-size:clamp(25px,15cqi,52px);margin-bottom:2%}
+.lr-back .lr-back-details{font-size:clamp(9px,4cqi,13px);color:#e4c889;line-height:1.4}
+.ur-splash.lr b{font-size:min(57vw,290px);background:none;color:#fff;-webkit-text-stroke:1px #fff;filter:drop-shadow(0 0 22px #ffffff80)}
+.ur-splash.lr u{position:absolute;inset:50% auto auto 50%;width:min(72vw,52vh);aspect-ratio:1;margin:calc(min(72vw,52vh) / -2) 0 0 calc(min(72vw,52vh) / -2);border:1px solid #fff;rotate:45deg;opacity:0}
+.card-stage.LR .aura{filter:grayscale(1)}
+.card.lr-card .lr-back{transform:translateZ(-6px) rotateY(180deg)}
+.binder-lr-back{margin:2px 8px 7px;min-height:28px;cursor:pointer}
+.ur-splash.lr.go u{animation:ur-ring 1.6s ease-out both}
+.ur-splash.lr.go b{animation:lr-word 1.65s cubic-bezier(.16,.85,.28,1) both}
+@keyframes lr-word{0%{opacity:0;transform:scale(2.4) translateY(-7%);filter:blur(10px)}18%{opacity:1;transform:scale(1.05)}65%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.24);filter:blur(5px)}}
+.lr-back a{color:#f3d99d;font-size:12px;position:relative}
+.lr-flip{margin:11px auto 4px;min-height:36px;display:block;border-radius:999px;padding:0 16px;color:#f9e7bb;background:#173c41;border:1px solid #d6bb7d;cursor:pointer}
+.lr-flip[hidden]{display:none}
+.reward-options{width:min(78%,300px);display:flex;justify-content:flex-end;flex:none;margin-top:6px}
+.reward-toggle{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 4px;border:0;background:none;color:#4a4050;font:700 12px system-ui;cursor:pointer;touch-action:manipulation}
+.reward-toggle:focus-visible{outline:2px solid #815b24;outline-offset:2px;border-radius:8px}
+.reward-toggle-track{width:34px;height:20px;padding:2px;border-radius:999px;background:#777181}
+.reward-toggle-track::after{content:"";display:block;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s ease}
+.reward-toggle[aria-checked="true"] .reward-toggle-track{background:#493568}
+.reward-toggle[aria-checked="true"] .reward-toggle-track::after{transform:translateX(14px)}
+@media(prefers-reduced-motion:reduce){.reward-toggle-track::after{transition:none}}
+@media(prefers-reduced-motion:reduce){.card.lr-card .card-body{transition:none}}
 </style>
 <style>
 .market-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
@@ -1528,6 +1587,7 @@ body.fresh .multi-row{visibility:hidden}
 <path d="M16 13.700l2.100 2.500-2.100 3-2.100-3z" fill="url(#chJ)"/>
 <path d="M16 14.500l.9 1.100-.9.7-.9-.7z" fill="#fff" opacity=".8"/>
 </svg><i class="chest-badge" id="chestBadge" hidden></i></button></div>
+    <div class="reward-options"><button type="button" class="reward-toggle" id="rewardAnimations" role="switch" aria-checked="true"><span>奖励动画</span><span class="reward-toggle-track" aria-hidden="true"></span></button></div>
     <div class="stage" id="stage">
       <canvas id="ribbons" aria-hidden="true"></canvas>
       <div class="halo" aria-hidden="true"></div>
@@ -1548,7 +1608,9 @@ body.fresh .multi-row{visibility:hidden}
   <section class="result" id="resultView" hidden aria-label="开包结果">
     <div class="result-bar"><button class="back" id="resultBack"><span data-icon="back"></span><span id="resultBackLabel">返回开包</span></button><span class="result-progress" id="resultProgress" hidden></span><button class="icon-button favorite" id="favoriteButton" data-icon="heart" aria-label="收藏档案" aria-pressed="false"></button></div>
     <p class="card-edition-notice" id="cardEditionNotice" role="status" hidden></p>
+    <p class="card-edition-notice" id="cardDrawRank" data-draw-rank="" role="status" hidden></p>
     <div class="card-stage" id="cardStage"><div class="pool" aria-hidden="true"><i></i><i></i><i></i></div><div class="aura" aria-hidden="true"></div><div class="card-stack" id="cardStack" aria-hidden="true"></div><article class="card" id="personCard"></article></div>
+    <button type="button" class="lr-flip" id="lrFlip" hidden aria-pressed="false">查看背面</button>
     <div class="pack-result" id="packResult" hidden>
       <div class="pack-result-art"><canvas id="packResultCanvas" width="360" height="480" aria-hidden="true"></canvas></div>
       <div class="pack-result-copy">
@@ -1609,7 +1671,7 @@ body.fresh .multi-row{visibility:hidden}
       <div class="market-row market-card-row" id="marketCardGrid"></div>
     </div>
     <div class="market-panel" id="marketCustom" hidden>
-      <p class="market-timer" id="customNote">自选补充包 · 原价 + 50 碎片 · 每 15 分钟限购 1 次</p>
+      <p class="market-timer" id="customNote">自选补充包 · 原价 + 50 碎片</p>
       <label class="custom-search"><input id="customSearch" type="search" placeholder="搜索系列，例如 东方、原神、火影" autocomplete="off" spellcheck="false"></label>
       <div class="custom-list" id="customList"></div>
     </div>
@@ -1636,7 +1698,7 @@ body.fresh .multi-row{visibility:hidden}
   <section class="community" id="communityView" hidden aria-labelledby="communityTitle">
     <div class="community-intro">
       <h2 id="communityTitle"><span class="community-number">稀有卡</span>展示墙</h2>
-      <p class="community-tagline">UR · 闪卡 · 错版卡 · 匿名分享</p>
+      <p class="community-tagline">LR · UR · 闪卡 · 错版卡 · 匿名分享</p>
     </div>
     <section class="post-panel" aria-labelledby="communityPostTitle">
       <label id="communityPostTitle" for="codeInput">粘贴游戏里的展示码</label>
@@ -1645,6 +1707,7 @@ body.fresh .multi-row{visibility:hidden}
         <button id="previewButton" class="ghost" type="button">预览</button>
         <button id="postButton" class="primary" type="button" disabled>发布到展示墙</button>
       </div>
+      <input id="postMessage" class="post-input" type="text" aria-label="分享留言" placeholder="留一句话（选填，最多 20 字）">
       <p id="postStatus" class="post-status" role="status"></p>
       <div id="codePreview" class="preview-slot"></div>
     </section>
@@ -1652,13 +1715,14 @@ body.fresh .multi-row{visibility:hidden}
     <div class="filters" id="wallFilters" role="group" aria-label="筛选展示墙">
       <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">全部</button>
       <button type="button" class="filter-chip" data-filter="ur" aria-pressed="false">UR</button>
+      <button type="button" class="filter-chip" data-filter="lr" aria-pressed="false">LR</button>
       <button type="button" class="filter-chip" data-filter="foil" aria-pressed="false">闪卡</button>
       <button type="button" class="filter-chip" data-filter="misprint" aria-pressed="false">错版卡</button>
     </div>
     <div id="wallGrid" class="wall-grid"></div>
     <p id="wallState" class="wall-state" hidden></p>
     <button id="loadMore" class="load-more" type="button" hidden>加载更多</button>
-    <footer class="community-footer"><p>展示码只用于展示，未经验证，不代表实际拥有。这里只接收 UR、闪卡和错版卡。</p></footer>
+    <footer class="community-footer"><p>展示码只用于展示，未经验证，不代表实际拥有。这里只接收 LR、UR、闪卡和错版卡。</p></footer>
   </section>
 </main>
   <footer id="sharedDock" class="shared-dock">
@@ -1669,7 +1733,7 @@ body.fresh .multi-row{visibility:hidden}
       <button type="button" class="entry" id="marketButton"><span class="entry-icon" data-entry="market"></span><span>市场</span></button>
       <button type="button" class="entry" id="communityButton"><span class="entry-icon" data-entry="community"></span><span>社区</span></button>
     </nav>
-    <div class="home-foot"><div class="foot-left"><button type="button" class="about-button" id="aboutButton" aria-label="About"></button><button type="button" class="about-button" id="dataButton" aria-label="存档数据"></button><a class="about-button bili-button" href="https://space.bilibili.com/1029138222" target="_blank" rel="noopener noreferrer" aria-label="B站主页" title="B站主页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.8 9.3 6.2M17 3.8 14.7 6.2"/><rect x="3.5" y="6.2" width="17" height="13.3" rx="3.2"/><path d="M9.5 10.2v4.2l4-2.1z" fill="currentColor" stroke="none"/></svg></a><button type="button" class="lang-button" id="langButton" aria-label="语言"></button></div><p class="counter" id="homeCount"></p><button type="button" class="lang-button gift-button" id="giftButton" aria-label="礼物"><span class="gift-color-icon" data-entry="gift"></span><span>礼物</span></button></div>
+    <div class="home-foot"><div class="foot-left"><button type="button" class="about-button" id="aboutButton" aria-label="About"></button><button type="button" class="about-button" id="dataButton" aria-label="存档数据"></button><a class="about-button bili-button" href="https://space.bilibili.com/1029138222" target="_blank" rel="noopener noreferrer" aria-label="B站主页" title="B站主页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.8 9.3 6.2M17 3.8 14.7 6.2"/><rect x="3.5" y="6.2" width="17" height="13.3" rx="3.2"/><path d="M9.5 10.2v4.2l4-2.1z" fill="currentColor" stroke="none"/></svg></a><button type="button" class="lang-button" id="langButton" aria-label="语言"></button><button type="button" class="lang-button" id="feedbackButton" aria-haspopup="dialog"><span aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.6-3A7.5 7.5 0 1 1 20 11.5Z"/><path d="M9 10h7m-7 3h5"/></svg></span><span>反馈</span></button></div><p class="counter" id="homeCount"></p><button type="button" class="lang-button gift-button" id="giftButton" aria-label="礼物"><span class="gift-color-icon" data-entry="gift"></span><span>礼物</span></button></div>
   </footer>
 </div>
 <div class="flash" id="flash" aria-hidden="true"></div>
@@ -1743,7 +1807,10 @@ const CARD_EDITIONS={
   misprint:{label:'错版卡',odds:'0.01%',colors:['#e94e78','#4cd4d7','#ffd5b2']},
 };
 
-const personKey=p=>p.id+':'+p.age+(p.edition==='foil'?':F':p.edition==='misprint'?':M'+p.printId:'');
+const LR_CHANCE=.0001;
+const displayTier=p=>p.legendary?5:p.tier;
+const displayGrade=p=>p.legendary?'LR':RARITIES[p.tier].key;
+const personKey=p=>p.id+':'+p.age+(p.legendary?':L':'')+(p.edition==='foil'?':F':p.edition==='misprint'?':M'+p.printId:'');
 
 function rollCardEdition(person){
   const roll=Math.random();
@@ -1756,10 +1823,12 @@ function rollCardEdition(person){
 }
 
 function loadPerson(key){
-  const [idText,ageText,edition]=key.split(':');
+  const [idText,ageText,kind,finish]=key.split(':');
+  const edition=kind==='L'?finish:kind;
   const id=Number(idText),age=Number(ageText);
-  const person=window.oneInAcgPerson(id,age);
-  if(!person)throw new RangeError('Unknown ACG card ID');
+  const original=window.oneInAcgPerson(id,age);
+  if(!original||kind==='L'&&original.tier!==4)throw new RangeError('Unknown ACG card ID');
+  const person=kind==='L'?{...original,legendary:true}:original;
   if(edition==='F')return {...person,edition:'foil'};
   if(edition?.startsWith('M'))return {...person,edition:'misprint',printId:edition.slice(1)};
   return person;
@@ -1905,7 +1974,7 @@ function paintSpace(ctx,w,h,seed,kind='base'){
     ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(x,y-k*2);ctx.quadraticCurveTo(x,y,x+k*2,y);ctx.quadraticCurveTo(x,y,x,y+k*2);ctx.quadraticCurveTo(x,y,x-k*2,y);ctx.quadraticCurveTo(x,y,x,y-k*2);ctx.fill();
   }
 }
-const PACK_CHIPS={N:['#d9d1c1','#f3ede1','#5a5046'],R:['#1d4590','#4a86e6','#eef6ff'],SR:['#4f2796','#9c6cf0','#f8efff'],SSR:['#a86c0d','#f6d470','#3a2500'],UR:['#ff3d7f','#f5c400','#ffffff']};
+const PACK_CHIPS={N:['#d9d1c1','#f3ede1','#5a5046'],R:['#1d4590','#4a86e6','#eef6ff'],SR:['#4f2796','#9c6cf0','#f8efff'],SSR:['#a86c0d','#f6d470','#3a2500'],UR:['#ff3d7f','#f5c400','#ffffff'],LR:['#103637','#286165','#ffe9a9']};
 function paintTierRow(ctx,cx,y,keys,scale=1){
   ctx.font=`750 ${3.3*scale}px Archive,sans-serif`;
   const pad=1.3*scale,gap=1.4*scale,h=4.8*scale,widths=keys.map(k=>ctx.measureText(k).width+pad*2);
@@ -2571,17 +2640,21 @@ for(const [key,{name}] of oneInAcgAnimePacks){
 }
 const packKind=key=>PACK_KINDS[String(key).split(':')[0]]??PACK_KINDS.base;
 const packCards=key=>Number(String(key).split(':')[1])||1;
+const supportsLegendary=kind=>!kind.series||window.oneInAcg.hasLegendarySeries(kind.series);
 function packTiers(key){
   const kind=packKind(key);
-  return kind.famous?[...kind.famous.regularTiers,4].map(tier=>RARITIES[tier].key):
+  const grades=kind.famous?[...kind.famous.regularTiers,4].map(tier=>RARITIES[tier].key):
     kind.weights.flatMap((weight,tier)=>weight?[RARITIES[tier].key]:[]);
+  if(supportsLegendary(kind))grades.push('LR');
+  return grades;
 }
 const STORE='one-in-acg-100bcards-v1';
 let storageIssue=false;
 function validKey(key){
-  if(typeof key!=='string'||!/^\d{1,12}:\d{1,4}(?::(?:F|M[0-9a-f]{12}))?$/.test(key))return false;
+  if(typeof key!=='string'||!/^\d{1,12}:\d{1,4}(?::L)?(?::(?:F|M[0-9a-f]{12}))?$/.test(key))return false;
   const [id,age]=key.split(':').map(Number);
-  return age===0&&window.oneInAcgIsId(id);
+  if(age!==0||!window.oneInAcgIsId(id))return false;
+  return key.includes(':L')?window.oneInAcgPerson(id).tier===4:!window.oneInAcg.isLegendaryId(id);
 }
 function validPackKey(key){
   if(typeof key!=='string')return false;
@@ -2614,7 +2687,7 @@ function readUrPity(value,keys,gifted){
   return keys.some(key=>!gifts.has(key)&&loadPerson(key).tier===4)?-1:0;
 }
 function load(){
-  const fresh={keys:[],favorites:[],pending:null,draws:0,sound:true,guideSeen:false,packs:{'base:1':BASE_START},baseLimited:true,chests:0,pity:{off:false,boost:0},pitySR:{off:false,boost:0},urPity:0,currentPack:'base:1',market:null,gifted:[],freeUsed:[],giftDay:null,trophy:null,level:{lv:1,charge:0},parked:{},shards:100,bonusPacks:{}};
+  const fresh={keys:[],favorites:[],pending:null,draws:0,sound:true,rewardAnimations:true,guideSeen:false,packs:{'base:1':BASE_START},baseLimited:true,chests:0,pity:{off:false,boost:0},pitySR:{off:false,boost:0},urPity:0,currentPack:'base:1',market:null,gifted:[],freeUsed:[],giftDay:null,trophy:null,level:{lv:1,charge:0},parked:{},shards:100,bonusPacks:{}};
   try{
     const raw=JSON.parse(localStorage.getItem(STORE));
     if(!raw)return fresh;
@@ -2636,7 +2709,7 @@ function load(){
     const validOffers=Array.isArray(rm?.offers)&&rm.offers.length===6&&rm.offers.every(validPackKey);
     const validCardOffers=Array.isArray(rm?.cardOffers)&&rm.cardOffers.length<=6&&rm.cardOffers.every(validKey);
     const cardOffers=validCardOffers?rm.cardOffers.slice():[];
-    const market=rm&&typeof rm==='object'?{slot:str(rm.slot),offers:validOffers?rm.offers.slice():[],claimed:validOffers&&Array.isArray(rm.claimed)?rm.claimed.filter(i=>Number.isInteger(i)&&i>=0&&i<6):[],cardOffers,cardClaimed:validCardOffers&&Array.isArray(rm.cardClaimed)?rm.cardClaimed.filter(i=>Number.isInteger(i)&&i>=0&&i<cardOffers.length):[],freeBaseDay:typeof rm.freeBaseDay==='string'?rm.freeBaseDay.slice(0,12):'',goldDay:typeof rm.goldDay==='string'?rm.goldDay.slice(0,12):'',goldClaimLevel:readGoldClaimLevel(rm),baseAt:Number.isFinite(rm.baseAt)?rm.baseAt:0,pickSlot:typeof rm.pickSlot==='string'?rm.pickSlot.slice(0,24):'',pickClaimed:rm.pickClaimed===true}:null;
+    const market=rm&&typeof rm==='object'?{slot:str(rm.slot),offers:validOffers?rm.offers.slice():[],claimed:validOffers&&Array.isArray(rm.claimed)?rm.claimed.filter(i=>Number.isInteger(i)&&i>=0&&i<6):[],cardOffers,cardClaimed:validCardOffers&&Array.isArray(rm.cardClaimed)?rm.cardClaimed.filter(i=>Number.isInteger(i)&&i>=0&&i<cardOffers.length):[],freeBaseDay:typeof rm.freeBaseDay==='string'?rm.freeBaseDay.slice(0,12):'',goldDay:typeof rm.goldDay==='string'?rm.goldDay.slice(0,12):'',goldClaimLevel:readGoldClaimLevel(rm),baseAt:Number.isFinite(rm.baseAt)?rm.baseAt:0}:null;
     const rt=raw.trophy,cnt=v=>Number.isSafeInteger(v)&&v>=0?v:0,cmap=(o,max)=>Object.fromEntries(Object.entries(o&&typeof o==='object'?o:{}).filter(([k,v])=>k.length<12&&Number.isSafeInteger(v)&&v>=0&&v<max).slice(0,80));
     const trophy=rt&&typeof rt==='object'?{seen:cmap(rt.seen,20),n:rt.n&&typeof rt.n==='object'?cmap(rt.n,1e9):null,legacy:rt.n?undefined:{market:cnt(rt.market),gifts:cnt(rt.gifts),ads:cnt(rt.ads),streak:cnt(rt.streak)},kinds:Array.isArray(rt.kinds)?rt.kinds.filter(k=>typeof k==='string'&&!!PACK_KINDS[k]).slice(0,200):[],day:typeof rt.day==='string'?rt.day.slice(0,12):''}:null;
     const level=raw.level&&Number.isSafeInteger(raw.level.lv)&&raw.level.lv>=1&&Number.isInteger(raw.level.charge)&&raw.level.charge>=0&&raw.level.charge<10?{lv:raw.level.lv,charge:raw.level.charge,tints:Array.isArray(raw.level.tints)?raw.level.tints.slice(0,raw.level.charge).map(t=>Math.max(0,Math.min(4,t|0))):[]}:{lv:1,charge:0,tints:[]};
@@ -2656,7 +2729,7 @@ function load(){
       try{return {key:item.key,tier:loadPerson(item.key).tier};}catch{return null;}
     };
     const readPending=p=>{
-      if(!validPack(p?.cards)||retiredPackReplacement(p.pack))return null;
+      if(!validPack(p?.cards)||p.pack==='lrTest:1'||retiredPackReplacement(p.pack))return null;
       const pack=validPackKey(p.pack)?p.pack:'base:1';
       const cards=p.cards.slice(0,1);
       const firstPack=validPackKey(p.firstPack)?p.firstPack:undefined;
@@ -2671,7 +2744,7 @@ function load(){
     };
     const pending=readPending(raw.pending);
     const parked=Object.fromEntries(Object.entries(raw.parked&&typeof raw.parked==='object'?raw.parked:{}).filter(([k])=>validPackKey(k)).map(([k,p])=>[k,readPending(p)]).filter(([,p])=>p).slice(0,80));
-    return {keys,favorites,pending,draws:Number.isSafeInteger(raw.draws)&&raw.draws>=0?raw.draws:0,sound:raw.sound!==false,guideSeen:raw.guideSeen===true,packs,currentPack,market,gifted,freeUsed,giftDay,trophy,level,parked,baseLimited:true,chests:Number.isSafeInteger(raw.chests)&&raw.chests>=0?raw.chests:0,pity:readPity(raw.pity,.8,keys),pitySR:readPity(raw.pitySR,.5,keys),urPity,shards,bonusPacks};
+    return {keys,favorites,pending,draws:Number.isSafeInteger(raw.draws)&&raw.draws>=0?raw.draws:0,sound:raw.sound!==false,rewardAnimations:raw.rewardAnimations!==false,guideSeen:raw.guideSeen===true,packs,currentPack,market,gifted,freeUsed,giftDay,trophy,level,parked,baseLimited:true,chests:Number.isSafeInteger(raw.chests)&&raw.chests>=0?raw.chests:0,pity:readPity(raw.pity,.8,keys),pitySR:readPity(raw.pitySR,.5,keys),urPity,shards,bonusPacks};
   }catch{
     storageIssue=true;
     return fresh;
@@ -2907,6 +2980,7 @@ I18N.en={ready:true,words:{
   '升级后提升':'Improves as you level up',
   '太棒了！':'Awesome!',
   '点击开包，或向右拖动封口':'Tap to open, or drag the seal right',
+  '奖励动画':'Reward animations',
   '我的卡包':'My packs',
   '入口':'Menu',
   '抽到的人生档案':'Your draw',
@@ -8072,6 +8146,7 @@ const dim=byId('dim'),urSplash=byId('urSplash'),frame=byId('frame'),rays=byId('r
 function dimTo(value){dim.style.opacity=String(value);}
 function endCeremony(){
   revealTimers.forEach(clearTimeout);revealTimers=[];ctaRow?.classList.remove('waiting');
+  document.getElementById('lrProjection')?.remove();
   clearTransientFx();dimTo(0);urSplash.classList.remove('go');rays.classList.remove('go');beat.classList.remove('go');card?.classList.remove('foil','dissolve');
 }
 function cardCenter(){const r=card.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,r];}
@@ -8080,12 +8155,69 @@ const REVEAL_DONE=[650,1250,2600,4700,7000];
 function showEditionNotice(person){
   const notice=byId('cardEditionNotice'),edition=CARD_EDITIONS[person.edition];
   notice.className='card-edition-notice'+(edition?' '+person.edition:'');
-  notice.hidden=!edition;
-  notice.textContent=edition?`稀有卡面 · ${edition.label} · 每张 ${edition.odds}`:'';
+  notice.hidden=!edition&&!person.legendary;
+  notice.textContent=person.legendary?`LR · 传说卡${edition?' · '+edition.label:''}`:edition?`稀有卡面 · ${edition.label} · 每张 ${edition.odds}`:'';
 }
 function ceremony(person){
   const tier=person.tier,colors=TIER_COLORS[tier],at=(ms,run)=>revealTimers.push(setTimeout(run,ms));
   const edition=CARD_EDITIONS[person.edition];
+  if(person.legendary){
+    const mono=['#fff','#d9d9d9','#929292','#353535','#fff'];
+    const big=Math.max(innerWidth,innerHeight);
+    const projection=document.createElement('div');
+    projection.id='lrProjection';projection.className='lr-projection';projection.setAttribute('aria-hidden','true');
+    document.body.append(projection);
+    const radialBurst=(beams,rings,offset,length,duration)=>{
+      const wave=document.createDocumentFragment();
+      const core=document.createElement('span');
+      core.className='lr-core';
+      core.style.cssText=`--time:${duration}ms;--flare:${.32+beams*.02}`;
+      wave.append(core);
+      for(let i=0;i<beams;i++){
+        const beam=document.createElement('span');
+        beam.className='lr-beam';
+        beam.style.cssText=`--angle:${offset+i*360/beams}deg;--length:${length+(i%3)*3}vmax;--beam-width:${4+Math.floor(beams/8)+(i%3)}px;--time:${duration}ms;--wait:${(i%4)*25}ms`;
+        wave.append(beam);
+      }
+      for(let i=0;i<rings;i++){
+        const ring=document.createElement('span');
+        ring.className='lr-wave';
+        ring.style.cssText=`--wave-scale:${6+i*1.4};--time:${duration+140}ms;--wait:${i*80}ms`;
+        wave.append(ring);
+      }
+      projection.append(wave);
+    };
+    dimTo(.86);sfx('urBuild');
+    radialBurst(4,1,45,16,680);
+    at(420,()=>{radialBurst(8,2,22.5,20,750);sfx('urIntro');});
+    at(850,()=>{
+      urSplash.querySelector('b').textContent='LR';
+      urSplash.className='ur-splash lr go';
+      sfx('urDrop');
+      radialBurst(14,3,12,26,850);
+    });
+    at(1630,()=>radialBurst(22,4,3,32,810));
+    at(2500,()=>{
+      urSplash.classList.remove('go');
+      radialBurst(32,5,9,38,940);
+      cardStage.classList.remove('stack-pending');
+      cardStage.classList.add('lit');
+      card.classList.remove('hold');
+      card.classList.add('reveal-0');
+      showEditionNotice(person);sfx('urLand');
+      const [x,y,rect]=cardCenter();
+      ripples(x,y,mono,3,big*.72,1.4,.23);
+      emit(x,y,46,{colors:mono,spread:TAU,speed:[65,330],life:[.55,1.55],size:[1.2,4],gravity:0,drag:2,jitter:rect.width*.35});
+      dimTo(0);
+    });
+    at(3250,()=>{
+      byId('lrFlip').hidden=false;
+      ctaRow.classList.remove('waiting');
+      if(!revealQueue.length)checkTrophies();
+    });
+    at(3950,()=>projection.remove());
+    return;
+  }
   if(edition){
     cardStage.classList.remove('stack-pending');
     cardStage.classList.add('lit');
@@ -8193,10 +8325,11 @@ const views={home:byId('homeView'),result:byId('resultView'),binder:byId('binder
 const stage=byId('stage'),pouch=byId('pouch'),card=byId('personCard'),cardStage=byId('cardStage'),dialog=byId('dialog'),packWrap=byId('packWrap');
 let screen='home',viewed=null,resultSource='home',resultKind='card',binderReturn=null,opening=false,binderFilter=false,binderTier=null,binderSeries=null,binderPage=0,returnFocus=null;
 const BINDER_PAGE=20;
+const RECYCLE_PAGE=100,RECYCLE_LIMIT=100;
 const tierFilter=byId('tierFilter'),tierOfKey=new Map();
-tierFilter.innerHTML=RARITIES.map((rarity,tier)=>`<button type="button" class="rarity ${rarity.key}" data-tier="${tier}" aria-pressed="false">${rarity.key}</button>`).join('');
+tierFilter.innerHTML=[...RARITIES,{key:'LR'}].map((rarity,tier)=>`<button type="button" class="rarity ${rarity.key}" data-tier="${tier}" aria-pressed="false">${rarity.key}</button>`).join('');
 function keyTier(key){
-  if(!tierOfKey.has(key))tierOfKey.set(key,loadCollectedPerson(key).tier);
+  if(!tierOfKey.has(key))tierOfKey.set(key,displayTier(loadCollectedPerson(key)));
   return tierOfKey.get(key);
 }
 const seriesName=name=>name==='东方'?'东方 Project':name;
@@ -8232,7 +8365,7 @@ const tabIds={home:'homeButton',binder:'binderButton',trophy:'trophyButton',mark
 const tabScroll={home:0,binder:0,trophy:0,market:0,community:0};
 function updateSharedDock(target){
   const isTab=Object.prototype.hasOwnProperty.call(tabIds,target);
-  document.documentElement.classList.toggle('tab-layout',isTab);
+  document.documentElement.classList.toggle('tab-layout',isTab||target==='multi');
   sharedDock.hidden=!isTab;
   for(const [key,id] of Object.entries(tabIds)){
     const button=byId(id),active=key===target;
@@ -8243,7 +8376,7 @@ function updateSharedDock(target){
 function show(target){
   const previous=screen;
   if(target!==previous&&Object.prototype.hasOwnProperty.call(tabIds,previous))tabScroll[previous]=mainViewport.scrollTop;
-  if(target!==screen){clearTransientFx();if(screen==='home'){clearTrophyText();swap3d.finish?.();clearMouthFx();if(typeof cancelChestFlights==='function')cancelChestFlights();}if(screen==='result')endCeremony();}
+  if(target!==screen){clearTransientFx();if(screen==='home'){clearTrophyText();swap3d.finish?.();clearMouthFx();if(typeof cancelChestFlights==='function'){try{cancelChestFlights();}catch{}}}if(screen==='result')endCeremony();}
   if(screen==='home'&&target!=='home'){
     views.home.classList.add('home-entered');
     for(const slot of tray.children)slot.classList.remove('tray-new','landed');
@@ -8353,6 +8486,54 @@ let revealTimers=[];
 const UR_MOTES=Array.from({length:16},(_,i)=>{const r=randomFor(77+i,0x51);return `<i class="${r()<.35?'star':''}" style="--x:${(4+r()*92).toFixed(1)}%;--d:${(5+r()*5).toFixed(2)}s;--t:${(-r()*10).toFixed(2)}s;--s:${(.6+r()*.9).toFixed(2)};--h:${Math.floor(r()*360)}deg;--w:${((r()-.5)*24).toFixed(1)}px"></i>`;}).join('');
 // famous people keep their own name outside Chinese
 const nameOf=p=>p.name;
+function legendaryFaces(person,effect){
+  const name=safe(person.name),series=safe(seriesName(person.nation));
+  const label=person.pairTitle?`${series} · ${safe(person.pairTitle)}`:series;
+  const source=person.wikiUrl?`<a href="${safe(person.wikiUrl)}" target="_blank" rel="noopener">${person.pairTitle?'像素立绘 · 苗库里':'立绘出处'}</a>`:'';
+  const illustration=person.illustration;
+  const bio=`<p class="lr-bio">${safe(person.pairBio||'东方 Project 双人传说卡。')}</p>`;
+  const details=`<p class="lr-back-details">作品 · ${series}<br>${person.pairMembers?.length>2?`成员 · ${safe(person.pairMembers.join('、'))}<br>`:''}稀有度 · LR${person.edition?' · '+safe(CARD_EDITIONS[person.edition]?.label||''):''}<br>${serialText(person)}</p>`;
+  const credit=illustration?`<p class="lr-art-credit">${illustration.credit?`画师 · ${safe(illustration.credit)}<br>`:''}<a href="https://www.pixiv.net/artworks/${illustration.pid}" target="_blank" rel="noopener">Pixiv · PID ${illustration.pid}</a></p>`:`<p class="lr-art-credit">${source}</p>`;
+  return `<div class="card-inner lr-face"><div class="portrait"><canvas width="672" height="1176" aria-hidden="true"></canvas>${editionBadge(person)}</div><span class="rarity LR lr-mark">LR</span><div class="lr-front-name"><small>${label}</small><h2 id="personName" tabindex="-1">${name}</h2></div>${effect}</div><div class="lr-back" aria-hidden="true" inert><div><span class="lr-emblem">LR</span><small>${label}</small><p class="lr-back-name">${name}</p>${bio}${details}${credit}</div></div>`;
+}
+byId('lrFlip').addEventListener('click',event=>{
+  if(!viewed?.legendary)return;
+  const turned=card.classList.toggle('turned');
+  const front=card.querySelector('.lr-face'),back=card.querySelector('.lr-back');
+  front.inert=turned;back.inert=!turned;
+  front.setAttribute('aria-hidden',String(turned));back.setAttribute('aria-hidden',String(!turned));
+  event.currentTarget.setAttribute('aria-pressed',String(turned));
+  event.currentTarget.textContent=turned?'查看正面':'查看背面';
+});
+const drawRanks=new Map();
+const drawRankKey=p=>p.legendary||p.tier>=3?`${displayGrade(p)}:${p.id}`:'';
+function paintDrawRanks(){
+  for(const node of document.querySelectorAll('[data-draw-rank]')){
+    const rank=drawRanks.get(node.dataset.drawRank);
+    node.hidden=!rank;
+    node.textContent=rank?`你是全服第 ${rank} 个抽出这张卡的人`:'';
+  }
+}
+async function registerDrawRanks(people){
+  const keys=[...new Set(people.map(drawRankKey).filter(Boolean))];
+  if(!keys.length||location.protocol==='file:')return;
+  try{
+    const storageKey='one-in-acg-draw-player';
+    let player=localStorage.getItem(storageKey);
+    if(!/^[0-9a-f]{32}$/.test(player??'')){
+      player=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+      localStorage.setItem(storageKey,player);
+    }
+    const body=new URLSearchParams({action:'draw-rank',player});
+    keys.forEach(key=>body.append('cards[]',key));
+    const response=await fetch('api/community.php',{method:'POST',body});
+    if(!response.ok)return;
+    const {ranks}=await response.json();
+    for(const key of keys)if(Number.isSafeInteger(ranks?.[key])&&ranks[key]>0)drawRanks.set(key,ranks[key]);
+    paintDrawRanks();
+  }catch{}
+}
+
 function renderPerson(p,source,animate=false){
   viewed=p;resultSource=source;resultKind='card';
   byId('packResult').hidden=true;
@@ -8363,11 +8544,17 @@ function renderPerson(p,source,animate=false){
   const reveal=animate&&!motion.matches;
   showEditionNotice(reveal?{}:p);
   const grade=RARITIES[p.tier].key;
-  cardStage.className='card-stage '+grade+(reveal?'':' lit');
-  card.className=`card rarity-frame ${grade}${p.edition?' edition-'+p.edition:''}${reveal?' hold':''}`;
+  cardStage.className='card-stage '+displayGrade(p)+(reveal?'':' lit');
+  card.className=`card rarity-frame ${displayGrade(p)}${p.legendary?' lr-card':''}${p.edition?' edition-'+p.edition:''}${reveal?' hold':''}`;
+  const flip=byId('lrFlip');flip.hidden=!p.legendary||reveal;flip.textContent='查看背面';flip.setAttribute('aria-pressed','false');
   renderCardStack(source==='home'&&revealTotal>1?revealTotal:0,reveal);
   const editionEffect=reveal&&p.edition?'<div class="card-edition-effect" aria-hidden="true"></div>':'';
-  card.innerHTML=`<div class="card-body">${[1,2,3].map(z=>`<i class="edge" style="--z:-${z}px"></i>`).join('')}${reveal&&p.tier?'<div class="card-back" aria-hidden="true"></div>':''}<div class="card-inner">${reveal&&!p.edition&&p.tier===4?'<div class="foil-skin" aria-hidden="true"><i></i></div>':''}${p.tier===3?`<div class="twinkles" aria-hidden="true">${'<i></i>'.repeat(11)}</div>`:''}${p.tier===4?`<div class="ur-motes" aria-hidden="true">${UR_MOTES}</div>`:''}${window.oneInAcg.cardContent(p,{grade,serial:serial(p),editionBadge:editionBadge(p)})}${editionEffect}</div></div>`;
+  card.innerHTML=`<div class="card-body">${[1,2,3].map(z=>`<i class="edge" style="--z:-${z}px"></i>`).join('')}${reveal&&p.tier&&!p.legendary?'<div class="card-back" aria-hidden="true"></div>':''}<div class="card-inner">${reveal&&!p.edition&&p.tier===4?'<div class="foil-skin" aria-hidden="true"><i></i></div>':''}${p.tier===3?`<div class="twinkles" aria-hidden="true">${'<i></i>'.repeat(11)}</div>`:''}${p.tier===4?`<div class="ur-motes" aria-hidden="true">${UR_MOTES}</div>`:''}${window.oneInAcg.cardContent(p,{grade,serial:serial(p),editionBadge:editionBadge(p)})}${editionEffect}</div></div>`;
+  if(p.legendary)card.querySelector('.card-inner').outerHTML=legendaryFaces(p,editionEffect);
+  const rankNote=byId('cardDrawRank');
+  rankNote.dataset.drawRank=source==='home'?drawRankKey(p):'';
+  rankNote.hidden=true;
+  paintDrawRanks();
   if(LANG!=='zh')trNode(card);
   if(reveal&&p.tier)prepareCardBackArt();
   const portraitBox=card.querySelector('.portrait'),baseCanvas=portraitBox.querySelector('canvas');
@@ -8377,7 +8564,7 @@ function renderPerson(p,source,animate=false){
   ctaRow.hidden=source==='binder'||source==='gift';
   byId('shareRow').hidden=source!=='binder';
   favoriteState();counters();show('result');
-  fitCardText();
+  if(!p.legendary)fitCardText();
   byId('personName').focus({preventScroll:true});
   setupTwinkles();
   ctaRow.classList.toggle('waiting',reveal);
@@ -8385,6 +8572,10 @@ function renderPerson(p,source,animate=false){
   else if(source==='home'&&!revealQueue.length)checkTrophies();
 }
 function renderPackResult(item,source='home'){
+  const rankNote=byId('cardDrawRank');
+  rankNote.dataset.drawRank='';
+  rankNote.hidden=true;
+  byId('lrFlip').hidden=true;
   viewed=null;resultSource=source;resultKind='pack';
   endCeremony();
   showEditionNotice({});
@@ -8486,9 +8677,9 @@ function pityAfterPack(people){
 }
 function drawFromPack(key){
   const kind=packKind(key);
+  if(supportsLegendary(kind)&&Math.random()<LR_CHANCE)return window.oneInAcg.drawLegendary(save,kind.series??'all');
   const series=kind.series??(kind===PACK_KINDS.famous?'touhou':'all');
-  const weights=kind===PACK_KINDS.base?null:kind.weights;
-  return window.oneInAcg.draw(save,kind.famous,series,weights);
+  return window.oneInAcg.draw(save,kind.famous,series,kind.weights);
 }
 function collectCard(person){
   const key=personKey(person);
@@ -8769,6 +8960,7 @@ function finishPack(){
   trophyOnPack(packKey,people);
   if(people.length){pityAfterPack(people);addCharge(people.map(who=>who.tier));}
   storeSave();counters();
+  void registerDrawRanks(people);
   const rect=pouch.getBoundingClientRect();
   stage.classList.add('opening');
   pack3d.flyStart=performance.now();wakePack();
@@ -8785,15 +8977,16 @@ function finishPack(){
       else renderPerson(firstPerson,'home',true);
     }catch(e){console.warn('Card presentation interrupted',e);recoverPackInput();}
   },motion.matches?45:470);
-  try{burstFx(rect,best);sfx('burst',best);}catch(e){console.warn('Pack burst interrupted',e);}
+  try{if(!people.some(person=>person.legendary))burstFx(rect,best);sfx('burst',best);}catch(e){console.warn('Pack burst interrupted',e);}
 }
+const MULTI_PACK_LIMIT=50;
 let multiPick=null,lastMulti=null;
 function openMultiSheet(preferredKey=null){
   if(opening||chestBusy||swapping||grip||screen!=='home')return;
   const keys=ownedPacks();
   if(!keys.length)return;
   const key=keys.includes(preferredKey)?preferredKey:(keys.includes(save.currentPack)?save.currentPack:keys[0]);
-  const available=Math.max(0,Math.min(10,save.packs[key]??0));
+  const available=Math.max(0,Math.min(MULTI_PACK_LIMIT,save.packs[key]??0));
   if(!available)return;
   multiPick={key,count:available};
   renderMultiSheet();
@@ -8803,19 +8996,19 @@ function renderMultiSheet(){
   if(!multiPick)return;
   const keys=ownedPacks();
   if(!keys.length||!keys.includes(multiPick.key)){dialog.close();multiPick=null;return;}
-  const available=Math.max(1,Math.min(10,save.packs[multiPick.key]??1));
+  const available=Math.max(1,Math.min(MULTI_PACK_LIMIT,save.packs[multiPick.key]??1));
   multiPick.count=clamp(multiPick.count,1,available);
   const key=multiPick.key,kind=packKind(key),cards=packCards(key),total=multiPick.count*cards;
   const rows=keys.map(packKey=>{
     const pack=packKind(packKey),count=save.packs[packKey]??0;
     return `<button type="button" class="multi-pack-row${packKey===key?' selected':''}" data-multi-key="${packKey}" aria-pressed="${packKey===key}"><span class="multi-pack-name">${safe(pack.name)}<small>×${count} · 每包 ${packCards(packKey)} 张</small></span><span class="multi-pack-count">${packTiers(packKey).join(' / ')}</span></button>`;
   }).join('');
-  openDialog('连抽',`<div class="multi-sheet"><p class="multi-sheet-note">同一类卡包最多 10 个一起开；卡包内掉落的卡包会进入卡包栏，不继续连开。</p><div class="multi-pack-list">${rows}</div><div class="multi-stepper"><button type="button" data-multi-step="-1" aria-label="减少" ${multiPick.count<=1?'disabled':''}>−</button><span><b>${multiPick.count}</b> 包 · ${number(total)} 抽</span><button type="button" data-multi-step="1" aria-label="增加" ${multiPick.count>=available?'disabled':''}>＋</button></div><div class="multi-sheet-actions"><button type="button" class="claim" data-multi-cancel>取消</button><button type="button" class="primary" data-multi-start>开始连抽</button></div></div>`);
+  openDialog('连抽',`<div class="multi-sheet"><p class="multi-sheet-note">同一类卡包最多 ${MULTI_PACK_LIMIT} 个一起开；卡包内掉落的卡包会进入卡包栏，不继续连开。</p><div class="multi-pack-list">${rows}</div><div class="multi-stepper"><button type="button" data-multi-step="-1" aria-label="减少" ${multiPick.count<=1?'disabled':''}>−</button><span><b>${multiPick.count}</b> 包 · ${number(total)} 抽</span><button type="button" data-multi-step="1" aria-label="增加" ${multiPick.count>=available?'disabled':''}>＋</button></div><div class="multi-sheet-actions"><button type="button" class="claim" data-multi-cancel>取消</button><button type="button" class="primary" data-multi-start>开始连抽</button></div></div>`);
 }
 function startMulti(packKey,count){
   if(opening||chestBusy||swapping||grip||screen!=='home'||!validPackKey(packKey))return;
   const available=save.packs[packKey]??0;
-  count=Math.max(1,Math.min(10,available,Math.floor(count)||1));
+  count=Math.max(1,Math.min(MULTI_PACK_LIMIT,available,Math.floor(count)||1));
   if(!available)return;
   if(pending){parkPending();storeSave();}
   const beforeKeys=save.keys.slice(),beforeSet=new Set(beforeKeys),savedBonus={...(save.bonusPacks??{})};
@@ -8869,7 +9062,8 @@ function startMulti(packKey,count){
   save.pending=null;
   storeSave();counters();
   const newKeys=new Set(allPeople.map(personKey).filter(key=>!beforeSet.has(key)));
-  const best=Math.max(0,...allPeople.map(person=>person.tier));
+  void registerDrawRanks(allPeople);
+  const best=Math.max(0,...allPeople.map(displayTier));
   lastMulti={packKey,count,groups,allPeople,drops:groups.flatMap(group=>group.packs),newKeys,best};
   syncCurrentPack();
   try{renderMultiResult(lastMulti);}catch(error){console.warn('Multi result interrupted',error);}
@@ -8877,20 +9071,21 @@ function startMulti(packKey,count){
   show('multi');
 }
 function renderMultiResult(data){
-  byId('multiSummary').textContent=`${data.count} 包 · ${data.allPeople.length} 张卡 · ${data.newKeys.size} 张新卡 · 最佳 ${data.best?RARITIES[data.best].key:'—'}`;
+  byId('multiSummary').textContent=`${data.count} 包 · ${data.allPeople.length} 张卡 · ${data.newKeys.size} 张新卡 · 最佳 ${data.best===5?'LR':data.best?RARITIES[data.best].key:'—'}`;
   const peopleByKey=[];
   const html=data.groups.map(group=>{
     const cards=group.cards.map(person=>{
       const key=personKey(person),isNew=data.newKeys.has(key),edition=CARD_EDITIONS[person.edition];
       peopleByKey.push(person);
       const editionNote=edition?` · ${edition.label}${person.edition==='misprint'?` ${person.printId.toUpperCase()}`:''}`:'';
-      return `<button type="button" class="multi-card ${RARITIES[person.tier].key}" data-multi-card="${key}"><span class="multi-thumb"><canvas width="336" height="176" aria-hidden="true"></canvas>${isNew?'<i class="multi-new">NEW</i>':''}</span><span class="multi-meta"><strong>${safe(nameOf(person))}</strong><small>${RARITIES[person.tier].key}${editionNote}</small></span></button>`;
+      return `<button type="button" class="multi-card ${displayGrade(person)}" data-multi-card="${key}"><span class="multi-thumb"><canvas width="336" height="176" aria-hidden="true"></canvas>${isNew?'<i class="multi-new">NEW</i>':''}</span><span class="multi-meta"><strong>${safe(nameOf(person))}</strong><small>${displayGrade(person)}${editionNote}</small><small data-draw-rank="${drawRankKey(person)}" hidden></small></span></button>`;
     }).join('');
     const drops=group.packs.map(item=>`<div class="multi-drop"><canvas data-multi-drop="${item.key}" aria-hidden="true"></canvas><span>${safe(packKind(item.key).name)}<br>已放入卡包栏</span></div>`).join('');
     const newCount=group.cards.filter(person=>data.newKeys.has(personKey(person))).length;
     return `<div class="multi-group"><div class="multi-group-head"><b>第 ${group.index} 包</b><small>${group.cards.length} 张${group.packs.length?` · 附赠 ${group.packs.length} 包`:''}${newCount?` · ${newCount} 新`:''}</small></div><div class="multi-grid">${cards}${drops}</div></div>`;
   }).join('');
   byId('multiGroups').innerHTML=html;
+  paintDrawRanks();
   byId('multiGroups').querySelectorAll('.multi-card canvas').forEach((canvas,index)=>portrait(canvas,peopleByKey[index]));
   byId('multiGroups').querySelectorAll('[data-multi-drop]').forEach((canvas,index)=>{
     mountMiniPack(canvas,canvas.dataset.multiDrop,index*1.3,index%2?.06:-.06);
@@ -8933,12 +9128,13 @@ function renderBinder(){
   list.innerHTML=people.map((p,i)=>{
     const key=personKey(p),active=favored.has(key);
     const label=active?'取消收藏':'收藏档案';
-    return `<article class="binder-card rarity-frame ${RARITIES[p.tier].key}${p.edition?' edition-'+p.edition:''}" style="--i:${Math.min(i,12)}">
+    return `<article class="binder-card rarity-frame ${displayGrade(p)}${p.edition?' edition-'+p.edition:''}" style="--i:${Math.min(i,12)}">
       <button type="button" class="binder-open" data-person="${key}">
         <span class="thumb"><canvas width="336" height="176" aria-hidden="true"></canvas>${editionBadge(p)}</span>
         <span class="binder-meta"><strong>${safe(nameOf(p))}</strong><small>${safe(p.touhouWork||p.origin||"")}</small></span>
       </button>
-      <div class="portrait-meta binder-portrait-meta">${serial(p)}${cardGrade(p,key)}</div>
+      <div class="portrait-meta binder-portrait-meta">${serial(p)}${p.legendary?'<span class="rarity LR">LR</span>':cardGrade(p,key)}</div>
+      ${p.legendary?`<button type="button" class="binder-lr-back" data-person-back="${key}">查看卡背</button>`:''}
       <button type="button" class="binder-favorite favorite" data-favorite="${key}" aria-pressed="${active}" aria-label="${label}" title="${label}">${icon('heart')}</button>
     </article>`;
   }).join('');
@@ -9123,6 +9319,13 @@ byId('binderList').addEventListener('click',event=>{
     }
     return;
   }
+  const backEntry=event.target.closest('[data-person-back]');
+  if(backEntry){
+    renderPerson(loadCollectedPerson(backEntry.dataset.personBack),'binder');
+    byId('lrFlip').click();
+    byId('lrFlip').focus({preventScroll:true});
+    return;
+  }
   const entry=event.target.closest('[data-person]');
   if(entry){sfx('flip');renderPerson(loadCollectedPerson(entry.dataset.person),'binder');}
 });
@@ -9229,7 +9432,7 @@ function rollCardShelf(){
     const key=pool.splice(index,1)[0];
     try{
       const person=loadPerson(key);
-      if(person.tier>=3)offers.push(key);
+      if(!person.legendary&&person.tier>=3)offers.push(key);
     }catch{}
   }
   return offers;
@@ -9239,12 +9442,10 @@ function restock(market){
   market.claimed=[];
   market.cardOffers=rollCardShelf();
   market.cardClaimed=[];
-  market.pickSlot=market.slot??'';
-  market.pickClaimed=false;
 }
 function marketState(now=Date.now()){
   const slot=slotKey(now);
-  const m=save.market??={slot:'',offers:[],claimed:[],cardOffers:[],cardClaimed:[],freeBaseDay:'',goldDay:'',goldClaimLevel:0,baseAt:0,pickSlot:'',pickClaimed:false};
+  const m=save.market??={slot:'',offers:[],claimed:[],cardOffers:[],cardClaimed:[],freeBaseDay:'',goldDay:'',goldClaimLevel:0,baseAt:0};
   if(m.slot!==slot||m.offers.length!==6||!Array.isArray(m.cardOffers)||!Array.isArray(m.cardClaimed)){m.slot=slot;restock(m);storeSave();}
   return m;
 }
@@ -9265,7 +9466,8 @@ function goldNeed(m){
 const goldTaken=m=>save.level.lv<goldNeed(m);
 // five basic packs, taken again five minutes after each claim
 const BASE_GIFT='base:1',BASE_GIFT_N=5,BASE_CD=5*60*1000;
-const baseLeft=m=>Math.max(0,(m.baseAt??0)+BASE_CD-Date.now());
+const hasAnyPack=()=>Object.values(save.packs).some(count=>count>0);
+const baseLeft=m=>hasAnyPack()?Math.max(0,(m.baseAt??0)+BASE_CD-Date.now()):0;
 function updateMarketDot(){
   // every pack is on the shelf all the time: nothing left to notify
   const button=byId('marketButton');
@@ -9322,7 +9524,7 @@ function updateGiftClocks(m=marketState()){
   const baseButton=byId('baseGiftButton');
   baseButton.disabled=left>0;
   baseButton.textContent=left>0?'冷却中':'领取';
-  byId('baseGiftNote').textContent=left>0?`下轮 ${clockText(left)}`:'每 5 分钟';
+  byId('baseGiftNote').textContent=!hasAnyPack()?'卡包用尽 · 可立即补给':left>0?`下轮 ${clockText(left)}`:'每 5 分钟';
   const goldReady=m.goldDay!==dayKey();
   const goldButton=byId('goldDailyButton');
   goldButton.disabled=!goldReady;
@@ -9346,8 +9548,8 @@ function renderPackShelf(m){
   grid.querySelectorAll('canvas').forEach(unmountMiniPack);
   byId('marketTimer').textContent=countdownText();
   grid.innerHTML='<div class="market-row">'+m.offers.map((key,index)=>{
-    const price=packPrice(key),kind=packKind(key),claimed=m.claimed.includes(index),affordable=(save.shards??0)>=price;
-    return `<div class="offer shelf-${shelfOf(key)}${kind.famous?' famous-offer':''}${claimed?' taken':''}"><div class="offer-pack"><canvas data-mini="${key}" aria-hidden="true"></canvas></div><div class="offer-name">${kind.name}<span>×${packCards(key)}</span></div>${claimed?'<div class="shard-price">已购</div>':shardTag(price)}<button type="button" class="claim" data-market-buy="${index}" data-price="${price}" ${claimed||!affordable?'disabled':''}>${claimed?'已购':affordable?'购买':'碎片不足'}</button></div>`;
+    const price=packPrice(key),kind=packKind(key),affordable=(save.shards??0)>=price;
+    return `<div class="offer shelf-${shelfOf(key)}${kind.famous?' famous-offer':''}"><div class="offer-pack"><canvas data-mini="${key}" aria-hidden="true"></canvas></div><div class="offer-name">${kind.name}<span>×${packCards(key)}</span></div>${shardTag(price)}<button type="button" class="claim" data-market-buy="${index}" data-price="${price}" ${!affordable?'disabled':''}>${affordable?'购买':'碎片不足'}</button></div>`;
   }).join('')+'</div>';
   grid.querySelectorAll('[data-mini]').forEach((canvas,index)=>mountMiniPack(canvas,canvas.dataset.mini,index*1.3,index%2?.06:-.06));
 }
@@ -9356,12 +9558,13 @@ function renderCardShelf(m){
   const people=[];
   grid.innerHTML=m.cardOffers.map((key,index)=>{
     let person;try{person=loadPerson(key);}catch{return '';}
+    if(person.legendary)return '';
     const price=cardPrice(person.tier),owned=save.keys.includes(key),claimed=m.cardClaimed.includes(index),affordable=(save.shards??0)>=price;
     people.push(person);
     return `<article class="market-card ${owned?'owned':''}"><div class="market-card-thumb"><canvas width="336" height="176" aria-hidden="true"></canvas><span class="rarity ${RARITIES[person.tier].key}">${RARITIES[person.tier].key}</span></div><div class="market-card-meta"><strong>${safe(nameOf(person))}</strong><small>${safe(person.origin||person.touhouWork||'')}</small></div><div class="market-card-foot">${shardTag(price)}<button type="button" class="claim" data-card-buy="${key}" data-price="${price}" ${owned||claimed||!affordable?'disabled':''}>${owned?'已拥有':claimed?'已兑换':affordable?'兑换':'碎片不足'}</button></div></article>`;
   }).join('');
   grid.querySelectorAll('canvas').forEach((canvas,index)=>portrait(canvas,people[index]));
-  byId('marketCardsNote').textContent=m.cardOffers.length?'15 分钟轮换 · 只交换未拥有的 SSR / UR 角色':'暂时没有可兑换的 SSR / UR，等待下次刷新。';
+  byId('marketCardsNote').textContent='15 分钟轮换 · 仅兑换 SSR／UR · LR 为独立稀有度，不上市场。';
 }
 function recyclePool(){
   return save.keys.filter(key=>{
@@ -9372,10 +9575,10 @@ function renderRecycle(){
   const grid=byId('recycleGrid'),pager=byId('recyclePager');
   const pool=recyclePool();
   for(const key of [...recycleSelected])if(!pool.includes(key))recycleSelected.delete(key);
-  const pages=Math.max(1,Math.ceil(pool.length/BINDER_PAGE));
+  const pages=Math.max(1,Math.ceil(pool.length/RECYCLE_PAGE));
   recyclePage=Math.min(recyclePage,pages-1);
-  const pageKeys=pool.slice(recyclePage*BINDER_PAGE,(recyclePage+1)*BINDER_PAGE);
-  byId('recycleNote').textContent=pool.length?`可分解 ${pool.length} 张 N / R / SR 卡 · 收藏卡已锁定`:'没有可分解的 N / R / SR 卡';
+  const pageKeys=pool.slice(recyclePage*RECYCLE_PAGE,(recyclePage+1)*RECYCLE_PAGE);
+  byId('recycleNote').textContent=pool.length?`可分解 ${pool.length} 张 N / R / SR 卡 · 收藏卡已锁定 · 单次最多 ${RECYCLE_LIMIT} 张`:'没有可分解的 N / R / SR 卡';
   pager.hidden=pages<=1;
   pager.innerHTML=`<button type="button" data-recycle-page="-1" aria-label="上一页" ${recyclePage?'':'disabled'}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span><b>${recyclePage+1}</b> / ${pages}</span><button type="button" data-recycle-page="1" aria-label="下一页" ${recyclePage<pages-1?'':'disabled'}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
   if(!pageKeys.length){grid.innerHTML='<p class="empty">没有可分解的卡片</p>';}
@@ -9401,7 +9604,7 @@ function renderMarket(){
   setMarketTab(marketTab);
   if(marketTab==='packs'){renderFreeBase(m);renderGifts(m);renderPackShelf(m);}
   else if(marketTab==='cards')renderCardShelf(m);
-  else if(marketTab==='custom')renderCustom(m);
+  else if(marketTab==='custom')renderCustom();
   else renderRecycle();
   updateMarketDot();
 }
@@ -9522,22 +9725,18 @@ function customSeriesIndex(){
   });
   return customIndex;
 }
-function customRow(item,m){
+function customRow(item){
   const buttons=item.packs.map(key=>{
     const kind=packKind(key),cards=packCards(key),price=packPrice(key)+50,character=Boolean(kind.famous);
-    const disabled=m.pickClaimed||(save.shards??0)<price;
+    const disabled=(save.shards??0)<price;
     return `<button type="button" class="custom-buy${character?' character':''}" data-custom-buy="${key}" data-custom-price="${price}" ${disabled?'disabled':''}><span>${character?'角色包':'系列包'} ×${cards}</span><small>${shardTag(price)}</small></button>`;
   }).join('');
-  return `<article class="custom-row" data-custom-name="${safe(item.name)}"><div class="custom-series"><strong>${safe(item.name)}</strong><small>${m.pickClaimed?'本轮已选':'自选补充'}</small></div><div class="custom-options">${buttons}</div></article>`;
+  return `<article class="custom-row" data-custom-name="${safe(item.name)}"><div class="custom-series"><strong>${safe(item.name)}</strong><small>可重复购买</small></div><div class="custom-options">${buttons}</div></article>`;
 }
-function renderCustom(m=marketState()){
+function renderCustom(){
   const list=byId('customList'),search=byId('customSearch');
   const query=search.value.trim().toLowerCase();
-  const claimed=Boolean(m.pickClaimed);
-  const note=byId('customNote');
-  note.textContent=claimed?'本轮已选 · 等 15 分钟刷新后可再选':'自选补充包 · 原价 + 50 碎片 · 每 15 分钟限购 1 次';
-  note.classList.toggle('custom-note-claimed',claimed);
-  list.innerHTML=customSeriesIndex().map(item=>customRow(item,m)).join('');
+  list.innerHTML=customSeriesIndex().map(customRow).join('');
   for(const row of list.children)row.hidden=Boolean(query)&&!row.dataset.customName.toLowerCase().includes(query);
 }
 function filterCustomList(){
@@ -9545,8 +9744,7 @@ function filterCustomList(){
   for(const row of byId('customList').children)row.hidden=Boolean(query)&&!row.dataset.customName.toLowerCase().includes(query);
 }
 function buyCustomPack(key,price){
-  const m=marketState();
-  if(m.pickClaimed||!validPackKey(key))return;
+  if(!validPackKey(key))return;
   const item=customSeriesIndex().find(entry=>entry.packs.includes(key));
   if(!item)return;
   const expected=packPrice(key)+50;
@@ -9554,21 +9752,18 @@ function buyCustomPack(key,price){
   save.shards-=expected;
   save.packs[key]=(save.packs[key]??0)+1;
   if(!(save.packs[save.currentPack]>0))save.currentPack=key;
-  m.pickClaimed=true;
   storeSave();sfx('claim');trophyBump('market');renderMarket();
   marketToast('自选补充包已放入卡包栏');
   spendFx(expected,null,packRewardTier(key));
 }
 function buyPack(index){
   const m=marketState();
-  if(m.claimed.includes(index))return;
   const key=m.offers[index];if(!key)return;
   const price=packPrice(key);
   if((save.shards??0)<price)return;
   save.shards-=price;
   save.packs[key]=(save.packs[key]??0)+1;
   if(!(save.packs[save.currentPack]>0))save.currentPack=key;
-  m.claimed.push(index);
   storeSave();sfx('claim');trophyBump('market');renderMarket();
   marketBuyFx('pack',index,key,packRewardTier(key),price);
 }
@@ -9576,6 +9771,7 @@ function buyCard(key){
   const m=marketState();
   if(!m.cardOffers.includes(key)||save.keys.includes(key))return;
   let person;try{person=loadPerson(key);}catch{return;}
+  if(person.legendary||person.tier<3)return;
   const price=cardPrice(person.tier);
   if((save.shards??0)<price)return;
   save.shards-=price;
@@ -9625,13 +9821,14 @@ byId('marketView').addEventListener('click',event=>{
   const custom=event.target.closest('[data-custom-buy]');
   if(custom){if(!custom.disabled)buyCustomPack(custom.dataset.customBuy,Number(custom.dataset.customPrice));return;}
   const pick=event.target.closest('[data-recycle-key]');
-  if(pick){const key=pick.dataset.recycleKey;if(recycleSelected.has(key))recycleSelected.delete(key);else recycleSelected.add(key);renderRecycle();return;}
+  if(pick){const key=pick.dataset.recycleKey;if(recycleSelected.has(key))recycleSelected.delete(key);else if(recycleSelected.size<RECYCLE_LIMIT)recycleSelected.add(key);renderRecycle();return;}
 });
 byId('customSearch').addEventListener('input',filterCustomList);
 byId('recycleSelectAll').addEventListener('click',()=>{
-  const pool=recyclePool().slice(recyclePage*BINDER_PAGE,(recyclePage+1)*BINDER_PAGE);
+  const pool=recyclePool().slice(recyclePage*RECYCLE_PAGE,(recyclePage+1)*RECYCLE_PAGE);
   const all=pool.length&&pool.every(key=>recycleSelected.has(key));
-  for(const key of pool){if(all)recycleSelected.delete(key);else recycleSelected.add(key);}
+  if(all)for(const key of pool)recycleSelected.delete(key);
+  else for(const key of pool){if(recycleSelected.size>=RECYCLE_LIMIT)break;recycleSelected.add(key);}
   renderRecycle();
 });
 byId('recycleClear').addEventListener('click',()=>{recycleSelected.clear();renderRecycle();});
@@ -9646,12 +9843,12 @@ byId('dialogBody').addEventListener('click',event=>{
   const multiKey=event.target.closest('[data-multi-key]');
   if(multiKey&&multiPick){
     const key=multiKey.dataset.multiKey;
-    multiPick.key=key;multiPick.count=Math.max(1,Math.min(10,save.packs[key]??1));
+    multiPick.key=key;multiPick.count=Math.max(1,Math.min(MULTI_PACK_LIMIT,save.packs[key]??1));
     renderMultiSheet();return;
   }
   const multiStep=event.target.closest('[data-multi-step]');
   if(multiStep&&multiPick){
-    const max=Math.max(1,Math.min(10,save.packs[multiPick.key]??1));
+    const max=Math.max(1,Math.min(MULTI_PACK_LIMIT,save.packs[multiPick.key]??1));
     multiPick.count=clamp(multiPick.count+Number(multiStep.dataset.multiStep),1,max);
     renderMultiSheet();return;
   }
@@ -9781,7 +9978,7 @@ const giftSeal=(()=>{
     const [ph,pl]=crypt(hi,lo,true),v=BigInt(ph)<<32n|BigInt(pl);
     if(v>>61n!==5n)return null;
     const id=Number(v&(1n<<37n)-1n)+1,age=Number(v>>37n&2047n),wish=Number(v>>48n&8191n);
-    if(!window.oneInAcgIsId(id)||age!==0||wish!==0)return null;
+    if(!window.oneInAcgIsId(id)||window.oneInAcgPerson(id).legendary||age!==0||wish!==0)return null;
     return {id,age,wish};
   }
   const bits=code=>{let all=0n;for(const ch of code.replace(/-/g,''))all=all<<5n|BigInt(ALPHA.indexOf(ch));const out=[];for(let i=124;i>=0;i--)out.push(Number(all>>BigInt(i)&1n));return out;};
@@ -9807,7 +10004,7 @@ function giftPicture(person,code,displayName=tr(nameOf(person))){
   const dark=TINT?TINT[2]:'#2a1450',light=tier>0;
   g.fillStyle=dark;g.fillRect(0,0,GIFT_W,14);g.fillRect(0,GIFT_H-14,GIFT_W,14);
   const art=document.createElement('canvas');
-  if(person.edition){
+  if(person.edition&&!person.illustration){
     art.width=504;art.height=264;
     const visiblePortrait=card.querySelector('.portrait canvas');
     if(card.querySelector('.remote-portrait:not([hidden])'))window.oneInAcg.paintPortrait(art,person);
@@ -9822,10 +10019,11 @@ function giftPicture(person,code,displayName=tr(nameOf(person))){
   g.textAlign='center';g.textBaseline='middle';
   g.shadowColor=light?'#00000055':'transparent';g.shadowBlur=light?6:0;g.shadowOffsetY=light?2:0;
   g.fillStyle=light?'#ffffff':'#231c3a';g.font=`800 40px ${F}`;g.fillText(displayName,GIFT_W/2,358,500);
-  g.font=`900 30px ${F}`;g.fillText(`${RARITIES[tier].key} · ${person.score}`,GIFT_W/2,408);
+  g.font=`900 30px ${F}`;g.fillText(`${displayGrade(person)}${person.legendary?'':' · '+person.score}`,GIFT_W/2,408);
   g.shadowColor='transparent';g.shadowBlur=0;g.shadowOffsetY=0;
   if(!code){
-    const edition=CARD_EDITIONS[person.edition];
+    const finish=CARD_EDITIONS[person.edition];
+    const edition=person.legendary?{label:finish?'LR · '+finish.label:'LR',odds:finish?.odds??'0.01%',colors:finish?.colors??['#dcb671','#fff3cb','#5bc2bd']}:finish;
     const stripe=g.createLinearGradient(40,0,GIFT_W-40,0);
     edition.colors.forEach((color,index)=>stripe.addColorStop(index/(edition.colors.length-1),color));
     g.fillStyle=dark;g.fillRect(40,490,520,230);
@@ -9890,17 +10088,16 @@ function sharePictureFor(person,code,alt=''){
   }
 }
 function displayShareHtml(person){
-  if(!window.oneInAcgDisplayCode||!(person.tier===4||person.edition))return '';
+  if(!window.oneInAcgDisplayCode||!(person.legendary||person.tier===4||person.edition))return '';
   let code;
   try{code=window.oneInAcgDisplayCode.encode(person);}catch{return '';}
-  const href=`community.html?code=${encodeURIComponent(code)}`;
-  return `<div class="share-display"><p class="share-sub">展示墙 · 只展示，不领取</p><p class="share-code">${code}</p><div class="share-actions"><button type="button" class="claim" data-share="copy" data-code="${code}">复制展示码</button><button type="button" class="claim" data-community-code="${code}">分享到社区</button></div><p class="share-note">展示码只用于展示，未经验证；社区只收 UR / 闪卡 / 错版卡</p></div>`;
+  return `<div class="share-display"><p class="share-sub">展示墙 · 只展示，不领取</p><p class="share-code">${code}</p><div class="share-actions"><button type="button" class="claim" data-share="copy" data-code="${code}">复制展示码</button><button type="button" class="claim" data-community-code="${code}">分享到社区</button></div><p class="share-note">展示码只用于展示，未经验证；社区只收 LR / UR / 闪卡 / 错版卡</p></div>`;
 }
 shareButton.addEventListener('click',()=>{
   if(!viewed)return;
   const key=personKey(viewed);
-  if(viewed.edition){
-    const picture=sharePictureFor(viewed,null,CARD_EDITIONS[viewed.edition].label);
+  if(viewed.edition||viewed.legendary){
+    const picture=sharePictureFor(viewed,null,viewed.legendary?'LR':CARD_EDITIONS[viewed.edition].label);
     openDialog('分享',`${picture}${sharePicture?'<div class="share-actions"><button type="button" class="claim" data-share="save">保存图片</button></div>':''}${displayShareHtml(viewed)}${sharePicture?'':'<p class="share-note">当前环境无法生成分享图片，展示码仍可复制。</p>'}`);
     trophyBump('shares');
     return;
@@ -10050,7 +10247,13 @@ function gainExp(tier){
   applyLevel();
 }
 const chargeItem=(tier,from,name)=>({tier,from,label:(name??EXP_NAMES[tier])+' exp+'+LEVEL_CHARGE[tier]});
-function addCharge(tiers){for(const tier of tiers){gainExp(tier);chargeQueue.push(chargeItem(tier,'pack'));}}
+function addCharge(tiers){
+  for(const tier of tiers){
+    gainExp(tier);
+    if(save.rewardAnimations)chargeQueue.push(chargeItem(tier,'pack'));
+  }
+  if(!save.rewardAnimations){shownFromSave();renderLevel();}
+}
 function levelUpFx(){
   levelRow.classList.remove('up');void levelRow.offsetWidth;levelRow.classList.add('up');sfx('levelUp');
   const bar=levelBar.getBoundingClientRect(),num=levelNum.getBoundingClientRect(),cx=bar.x+bar.width/2,cy=bar.y+bar.height/2,gold=['#ffe9a6','#f6c84e','#ffffff','#8fe07a','#35b04f'];
@@ -10128,7 +10331,7 @@ function announceTrophyUpgrade(){
   }else if(levelFrom!==null){levelUpDialog();}
 }
 function flushTrophyExp(){
-  if(screen!=='home'||opening||typeof dockCharges==='undefined')return;
+  if(!save.rewardAnimations||screen!=='home'||opening||typeof dockCharges==='undefined')return;
   if(!dockCharges.length&&!trophyUpgradePending)return;
   if(grip){if(!trophyFlushTimer)trophyFlushTimer=setTimeout(()=>{trophyFlushTimer=0;flushTrophyExp();},80);return;}
   clearTimeout(trophyFlushTimer);trophyFlushTimer=0;
@@ -10178,6 +10381,7 @@ function flushTrophyExp(){
   startFx();
 }
 function playCharge(){
+  if(!save.rewardAnimations)return;
   flushTrophyExp();
   if(chargeBusy||opening)return; // a pack being torn: the exp waits until the player is back home
   if(!chargeQueue.length){if(levelFrom!==null&&levelDialog.hidden)levelUpDialog();return;} // a level-up skipped while opening fast is settled once the player is home
@@ -10252,16 +10456,17 @@ function playCharge(){
 }
 // while a level-up plays out, nothing else on the page can be touched
 function blockForLevel(on){byId('levelBlock').hidden=true;} // only the visible upgrade window may intercept input
-function recoverChargeFx(){
+function recoverChargeFx(skip=false){
   clearTrophyText();
-  if(!chargeBusy&&!fastTrophyRunning)return;
+  if(!skip&&!chargeBusy&&!fastTrophyRunning)return;
   fastTrophyItems=[];fastTrophyRunning=false;
   ++chargeEpoch;chargeBusy=false;chargeQueue=[];activeChargeItems=[];
+  if(skip){dockCharges=[];trophyUpgradePending=false;}
   clearTimeout(levelSoon);levelSoon=null;
   for(const el of expStack)el.remove();expStack.length=0;
   document.querySelectorAll('.exp-tag').forEach(el=>el.remove());
   blockForLevel(false);
-  try{shownFromSave();renderLevel();checkTrophies();levelUpDialog();}catch(e){console.warn('Level visual recovery interrupted',e);}
+  try{shownFromSave();renderLevel();checkTrophies();if(!skip)levelUpDialog();}catch(e){console.warn('Level visual recovery interrupted',e);}
 }
 function oddsPct(weights,i){
   const p=100*weights[i]/weights.reduce((a,b)=>a+b,0);
@@ -10272,6 +10477,7 @@ function oddsPct(weights,i){
 let levelFrom=null,levelSoon=null,levelDialogFrom=null,levelDialogTo=null;
 const levelDialog=byId('levelDialog');
 function levelUpDialog(){
+  if(!save.rewardAnimations)return;
   if(screen!=='home'||opening||grip){blockForLevel(false);return;} // shown the next time the player is home
   const open=!levelDialog.hidden&&levelDialogFrom!==null,from=open?levelDialogFrom:levelFrom,to=levelShown.lv;levelFrom=null;
   if(from===null||to<=from){if(!open)blockForLevel(false);return;}
@@ -10291,10 +10497,25 @@ levelDialog.addEventListener('click',event=>{
   if(!event.target.closest('#levelDialogOk')&&event.target.closest('#levelDialogBody'))return;
   sfx('nav');levelDialogFrom=levelDialogTo=null;levelDialog.classList.remove('in');levelDialog.hidden=true;blockForLevel(false);
 });
+const rewardToggle=byId('rewardAnimations');
+rewardToggle.setAttribute('aria-checked',String(save.rewardAnimations));
+rewardToggle.addEventListener('click',()=>{
+  save.rewardAnimations=!save.rewardAnimations;
+  rewardToggle.setAttribute('aria-checked',String(save.rewardAnimations));
+  storeSave();
+  if(save.rewardAnimations)return;
+  cancelChestFlights();
+  levelFrom=levelDialogFrom=levelDialogTo=null;
+  levelDialog.hidden=true;levelDialog.classList.remove('in');
+  byId('levelSplash').classList.remove('go');
+  levelRow.classList.remove('up');
+  levelChest.classList.remove('got');
+  recoverChargeFx(true);
+});
 function showOdds(){
   const weights=levelWeights(save.level.lv);
   sfx('nav');
-  openDialog('抽卡几率',`<p class="odds-sub">升级后提升</p><div class="odds">${RARITIES.map((r,i)=>`<div class="odds-row"><span class="rarity ${r.key}">${r.key}</span><b>${oddsPct(weights,i)}</b></div>`).join('')}</div><p class="odds-note">注意：清理浏览器记录可能会导致游戏进度丢失！</p>`);
+  openDialog('抽卡几率',`<p class="odds-sub">升级后提升</p><div class="odds">${RARITIES.map((r,i)=>`<div class="odds-row"><span class="rarity ${r.key}">${r.key}</span><b>${oddsPct(weights,i)}</b></div>`).join('')}</div><p class="odds-note">通用包与东方包每张有 0.01% 概率抽到独立 LR 双人卡。</p><p class="odds-note">注意：清理浏览器记录可能会导致游戏进度丢失！</p>`);
 }
 byId('levelInfo').addEventListener('click',showOdds);
 renderLevel();
@@ -10302,13 +10523,13 @@ renderLevel();
 /* ---------- level chest: one per level, each holds one random pack ---------- */
 var levelChest=byId('levelChest'),chestBadge=byId('chestBadge'),chestSeen=null,chestBusy=false,chestUnlaunched=0;
 // the chest counts the levels the bar has shown, not the ones still flying in
-const chestShown=()=>Math.max(0,(save.chests??0)-Math.max(0,save.level.lv-levelShown.lv));
+const chestShown=()=>Math.max(0,(save.chests??0)-2*Math.max(0,save.level.lv-levelShown.lv));
 function renderChest(){
   if(!levelChest)return;
   const n=chestShown()+(chestUnlaunched||0);
   if(n===chestSeen)return;
   levelChest.classList.toggle('has',n>0);chestBadge.hidden=!n;chestBadge.textContent=n;
-  if(chestSeen!==null&&n>chestSeen){levelChest.classList.remove('got');void levelChest.offsetWidth;levelChest.classList.add('got');setTimeout(()=>levelChest.classList.remove('got'),620);}
+  if(save.rewardAnimations&&chestSeen!==null&&n>chestSeen){levelChest.classList.remove('got');void levelChest.offsetWidth;levelChest.classList.add('got');setTimeout(()=>levelChest.classList.remove('got'),620);}
   chestSeen=n;
 }
 const CHEST_ODDS=[['base',60],['normal',20],['blue',10],['purple',5],['gold',5]];
@@ -10396,7 +10617,12 @@ function chestLand(key,to,tier){
   chestBurst(to.rect.x+to.rect.w/2,to.rect.y+to.rect.h/2,tier,!!to.big);
   sfx('flip');
 }
-function setChestLock(on){chestBusy=on;document.body.classList.toggle('chest-collecting',on);if(on)levelChest.setAttribute('aria-busy','true');else levelChest.removeAttribute('aria-busy');}
+function setChestLock(on){
+  chestBusy=on;
+  document.body.classList.toggle('chest-collecting',on);
+  if(on)levelChest.setAttribute('aria-busy','true');
+  else levelChest.removeAttribute('aria-busy');
+}
 function chestIdle(){if(chestFx.flights.length||chestFx.queue.length||chestFx.timer)return;chestFx.nextAt=0;chestUnlaunched=0;if(chestBusy){setChestLock(false);renderChest();}}
 // One batch scheduler: every queued pack starts 500ms after the previous launch.
 function chestSchedule(){
@@ -10441,14 +10667,20 @@ function chestFly(){} // chestFly.forceP freezes every flight at one moment, for
 function openChest(){
   if(chestBusy||chestShown()<1||screen!=='home'||opening||grip||swapping||dialog.open||!levelDialog.hidden)return;
   const count=chestShown(),requestedAt=performance.now();
-  setChestLock(true);chestUnlaunched=count;
+  const animate=save.rewardAnimations;
+  if(animate){setChestLock(true);chestUnlaunched=count;}
   // Commit the full batch once, before animating, so a reload/background interruption cannot lose rewards.
   for(let i=0;i<count;i++){
     const key=chestPack();save.chests--;save.packs[key]=(save.packs[key]??0)+1;
-    chestIncoming[key]=(chestIncoming[key]??0)+1;chestFx.queue.push({key,earliest:requestedAt});
+    if(animate){chestIncoming[key]=(chestIncoming[key]??0)+1;chestFx.queue.push({key,earliest:requestedAt});}
   }
   storeSave();
-  try{renderChest();if(pack3d.packKey!==save.currentPack||!save.packs[save.currentPack])syncCurrentPack();else renderPile();chestSchedule();}
+  try{
+    renderChest();
+    if(!animate||pack3d.packKey!==save.currentPack||!save.packs[save.currentPack])syncCurrentPack();
+    else renderPile();
+    if(animate)chestSchedule();
+  }
   catch(e){console.warn('Chest batch interrupted',e);cancelChestFlights();}
 }
 levelChest.addEventListener('click',openChest);
@@ -10472,6 +10704,7 @@ const TROPHY_TRACKS=[
   {id:'sr',name:'SR',goal:n=>`拥有 ${n} 张 SR`,steps:[[1,TW],[20,TB],[80,TP],[250,TO],[350,TX]],value:s=>s.tiers[2]},
   {id:'ssr',name:'SSR',goal:n=>`拥有 ${n} 张 SSR`,steps:[[1,TB],[5,TP],[15,TO],[25,TX]],value:s=>s.tiers[3]},
   {id:'ur',name:'UR',goal:n=>`拥有 ${n} 张 UR`,steps:[[1,TP],[3,TO],[6,TX]],value:s=>s.tiers[4]},
+  {id:'lr',name:'LR · 传说收藏',goal:n=>`拥有 ${n} 张 LR`,steps:[[1,TB],[2,TP],[4,TO]],value:s=>s.tiers[5]},
   {id:'rainbow',name:'全家福',goal:n=>`集齐 ${n} 种稀有度`,steps:[[5,TP]],value:s=>s.tiers.filter(Boolean).length},
   {id:'places',name:'环游',goal:n=>`收集 ${n} 个地区的人`,steps:[[20,TW],[40,TB],[55,TP],[63,TO],[66,TX]],value:s=>s.places},
   {id:'home',name:'同乡会',goal:n=>`同一个地区收集 ${n} 人`,steps:[[30,TW],[100,TB],[250,TP],[450,TO],[500,TX]],value:s=>s.placeMax},
@@ -10504,13 +10737,13 @@ const TROPHY_TRACKS=[
 const stepGoal=(track,k)=>track.steps[k][0],stepGrade=(track,k)=>k<0?-1:track.steps[k][1];
 const trophyMemo=new Map();
 function trophyStats(){
-  const s={tiers:[0,0,0,0,0],attr:[0,0,0,0,0,0],gifted:0,peak:0,hex:0,total:0};
+  const s={tiers:[0,0,0,0,0,0],attr:[0,0,0,0,0,0],gifted:0,peak:0,hex:0,total:0};
   const places=new Map(),roles=new Set(),talents=new Set();
   for(const key of save.keys){
     let m=trophyMemo.get(key);
     if(!m){
       const person=loadPerson(key);
-      m={tier:person.tier,place:person.place,role:person.role,attr:person.attributes.map(a=>a.tier),
+      m={tier:displayTier(person),place:person.place,role:person.role,attr:person.attributes.map(a=>a.tier),
         low:Math.min(...person.attributes.map(a=>a.score)),talents:person.touhouTalents.map(([name])=>name)};
       trophyMemo.set(key,m);
     }
@@ -10568,10 +10801,20 @@ function checkTrophies(quiet=false){
     const seen=save.trophy.seen[s.track.id]??0;
     if(s.reached>seen){
       save.trophy.seen[s.track.id]=s.reached;changed=true;
-      if(!quiet){for(let step=seen;step<s.reached;step++){const tier=stepGrade(s.track,step),before=save.level.lv;gainExp(tier);if(save.level.lv>before)trophyUpgradePending=true;dockCharges.push(chargeItem(tier,'dock','奖杯'));}bannerQueue.push({track:s.track,level:s.reached-1});}
+      if(!quiet){
+        for(let step=seen;step<s.reached;step++){
+          const tier=stepGrade(s.track,step),before=save.level.lv;
+          gainExp(tier);
+          if(save.rewardAnimations){
+            if(save.level.lv>before)trophyUpgradePending=true;
+            dockCharges.push(chargeItem(tier,'dock','奖杯'));
+          }
+        }
+        bannerQueue.push({track:s.track,level:s.reached-1});
+      }
     }
   }
-  if(changed){storeSave();nextBanner();flushTrophyExp();}
+  if(changed){storeSave();nextBanner();if(save.rewardAnimations)flushTrophyExp();else{shownFromSave();renderLevel();}}
   if(screen==='trophy')renderTrophies(states);
   return states;
 }
@@ -10614,7 +10857,7 @@ document.addEventListener('keydown',event=>{if(event.key==='Tab')document.body.c
 
 /* Batch lock is intentionally active only for the chest collection sequence. */
 {
-  const stop=e=>{if(chestBusy&&e.isTrusted){if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();}};
+  const stop=e=>{if(chestBusy&&e.isTrusted&&!e.target.closest?.('#rewardAnimations')){if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();}};
   for(const type of ['pointerdown','pointerup','pointermove','touchstart','touchmove','touchend','click','dblclick','contextmenu','wheel','keydown','keyup'])
     document.addEventListener(type,stop,{capture:true,passive:false});
 }
@@ -10686,6 +10929,12 @@ byId('aboutButton').addEventListener('click',()=>{
 /* ---------- 存档数据：导出 / 导入 / 清除 ---------- */
 const EN=LANG==='en';
 const TXT=(zh,en)=>LANG==='en'?en:zh;
+I18N.en.words['反馈']='Feedback';
+byId('feedbackButton').addEventListener('click',()=>{
+  sfx('nav');
+  openDialog(TXT('反馈','Feedback'),
+    `<p>${TXT('遇到问题或有建议，欢迎加入 QQ 粉丝群反馈。','Join the QQ fan group to report an issue or share a suggestion.')}</p><p>${TXT('QQ群号','QQ group number')} <strong>934347511</strong></p>`);
+});
 const paintDataButton=()=>{const button=byId('dataButton');button.innerHTML=icon('file');button.setAttribute('aria-label',TXT('存档数据','Save data'));};
 document.addEventListener('langchange',paintDataButton);
 let dataClearArmed=false;

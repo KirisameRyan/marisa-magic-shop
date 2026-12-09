@@ -6,6 +6,70 @@
   const RARITIES = ['N', 'R', 'SR', 'SSR', 'UR'];
   const CHARACTER_BASE = 99000000000;
   const ARKNIGHTS_BASE = 99100000000;
+  const legendaryPairs = new Map([
+    [99300000001, {
+      title: '主角组', members: ['博丽灵梦', '雾雨魔理沙'],
+      bio: '博丽神社的巫女与魔法森林的人类魔法使。灵梦擅用符札退治妖怪，魔理沙以扫帚和星光探索幻想乡，两人常各自出发解决同一场异变。',
+      art: 'protagonists.png', pid: 20851936, credit: '純（すなお）'
+    }],
+    [99300000002, {
+      title: '咏唱组', members: ['雾雨魔理沙', '爱丽丝·玛格特洛依德'],
+      bio: '魔理沙擅长光与热的魔法，爱丽丝以丝线操纵人偶。两位住在魔法森林的魔法使曾在《东方永夜抄》中结伴调查假月。',
+      art: 'chanting.jpg', pid: 100185795, credit: 'さとまち'
+    }],
+    [99300000003, {
+      title: '红魔组', members: ['蕾米莉亚·斯卡蕾特', '十六夜咲夜'],
+      bio: '蕾米莉亚是红魔馆的吸血鬼主人，咲夜是能操纵时间的女仆长。一个统领红魔馆，一个打理馆中的日常。',
+      art: 'scarlet.jpg', pid: 62840877, credit: 'Tmkw（画面落款）'
+    }],
+    [99300000004, {
+      title: '千年组', members: ['八云紫', '西行寺幽幽子'],
+      bio: '操纵境界的妖怪八云紫与白玉楼的亡灵公主西行寺幽幽子是旧识。两人在《东方妖妖梦》中分别登场，故事横跨现世与冥界。',
+      art: 'millennium.jpg', pid: 120240749, credit: '八里'
+    }],
+    [99300000005, {
+      series: '明日方舟', title: '德克萨斯 × 拉普兰德', members: ['德克萨斯', '拉普兰德'],
+      bio: '同出叙拉古的两位鲁珀干员。德克萨斯在企鹅物流找到了新的生活，拉普兰德却执意追逐那段她想留在身后的旧日往事。',
+      art: 'texas-lappland.png', pid: 78962488
+    }],
+    [99300000006, {
+      series: '轻音少女', title: '放学后茶会', members: ['平泽唯', '秋山澪', '田井中律', '琴吹紬', '中野梓'],
+      bio: '樱丘高中轻音部的五个人，常在放学后围坐喝茶，也会拿起乐器排练。茶点、练习和登台演出一起组成了她们的校园生活。',
+      art: 'after-school-tea-time.jpg', pid: 34375658
+    }],
+    [99300000007, {
+      series: '葬送的芙莉莲', title: '勇者小队', members: ['辛美尔', '芙莉莲', '海塔', '艾森'],
+      bio: '勇者、魔法使、僧侣和战士结伴旅行十年，最终打倒魔王。那趟旅程中的许多小事，后来成为芙莉莲重新理解伙伴的线索。',
+      art: 'frieren-hero-party.jpg', pid: 112207321
+    }],
+    [99300000008, {
+      series: '银魂', title: '万事屋三人组', members: ['坂田银时', '志村新八', '神乐'],
+      bio: '银时、新八和神乐在歌舞伎町经营万事屋。三人接下大大小小的委托，平时总在拌嘴，真遇到麻烦时又会一起出面。',
+      art: 'yorozuya.jpg', pid: 151401525
+    }],
+    [99300000009, {
+      series: '航海王', title: '草帽一伙', members: ['路飞', '索隆', '娜美', '乌索普', '山治', '乔巴', '罗宾'],
+      bio: '路飞带着各有梦想的伙伴驶向伟大航路。这张卡收录插画中的七位船员，记录他们在航程中难得的一顿热闹午餐。',
+      art: 'straw-hat-crew.jpg', pid: 101411428
+    }],
+    [99300000010, {
+      series: '孤独摇滚！', title: '结束乐队 · Abbey Road', members: ['后藤一里', '山田凉', '伊地知虹夏', '喜多郁代'],
+      bio: '结束乐队的四位成员走过斑马线。这张插画借用了《Abbey Road》专辑封面的构图，把她们平日里的神态和小动作画进了同一幕。',
+      art: 'kessoku-abbey-road.jpg', pid: 150214210
+    }],
+    [99300000011, {
+      series: '明日方舟', title: '塞雷娅 × 赫默', members: ['塞雷娅', '赫默'],
+      bio: '曾在莱茵生命共事的两人，一位负责防卫，一位从事研究。围绕伊芙利特的经历让她们产生分歧，也让两人的选择始终彼此牵连。',
+      art: 'saria-silence.jpg', pid: 86897025
+    }],
+    [99300000012, {
+      series: '火影忍者', title: '鸣人 × 佐助', members: ['漩涡鸣人', '宇智波佐助'],
+      bio: '同属第七班的两名忍者，曾并肩执行任务，也曾沿着不同的道路走到对立面。二人的竞争与牵绊贯穿了各自的成长。',
+      art: 'naruto-sasuke.jpg', pid: 95406405, credit: 'hineshika（画面落款）'
+    }]
+  ]);
+  const legendaryArtSource = 'https://www.bilibili.com/video/BV1srNH6pEXi/';
+  const touhouArtRoot = 'images/one-in-acg/touhou/';
   const GENERIC_BASE = 98000000000;
   // Older saved residents keep the name generated from their original ID range.
   const NAMED_GENERIC_BASE = 98000010000;
@@ -303,13 +367,26 @@
   function isId(id) {
     return Number.isInteger(id) && (
       (roster.length > 0 && id >= CHARACTER_BASE && id < CHARACTER_BASE + roster.length) ||
-      arknightsRoster.has(id) ||
+      arknightsRoster.has(id) || legendaryPairs.has(id) ||
       additionalCharacters.has(id) || additionalResidents.some(({ world }) => isGenericId(id, world.residentBase)) ||
       Boolean(animeResidentWorld(id)) || isGenericId(id, GENERIC_BASE) || isGenericId(id, NAMED_GENERIC_BASE)
     );
   }
 
   function personFor(id) {
+    if (legendaryPairs.has(id)) {
+      const { series = '东方', title, members, bio, art, credit, pid } = legendaryPairs.get(id);
+      const work = `${series === '东方' ? '东方 Project' : series} · ${title}`;
+      return {
+        ...buildPerson({ id, name: members.length === 2 ? members.join(' × ') : title, tier: 4, series, work, role: '组合', wikiUrl: series === '东方' ? legendaryArtSource : null }),
+        legendary: true,
+        pairTitle: title,
+        pairMembers: members,
+        pairBio: bio,
+        duoPortraits: series === '东方' ? members.map(name => oneInAcgTouhouPortraits[name]) : [],
+        illustration: { path: `images/one-in-acg/lr/${art}`, credit, pid }
+      };
+    }
     if (roster.length > 0 && id >= CHARACTER_BASE && id < CHARACTER_BASE + roster.length) return characterPerson(id - CHARACTER_BASE);
     if (arknightsRoster.has(id)) return arknightsPerson(id);
     if (additionalCharacters.has(id)) return buildPerson({ id, ...additionalCharacters.get(id), role: '原作角色' });
@@ -334,6 +411,20 @@
     const residents = additionalResidents.find(({ world }) => isGenericId(id, world.residentBase));
     if (residents) return additionalResidentPerson(id, residents);
     return null;
+  }
+
+  const legendarySeriesName = key => key === 'touhou' ? '东方'
+    : key === 'arknights' ? '明日方舟'
+    : oneInAcgAnimePacks.get(key)?.name ?? oneInAcgSeriesCards[key]?.name;
+  const legendaryIds = series => [...legendaryPairs].filter(([, card]) =>
+    series === 'all' || (card.series ?? '东方') === legendarySeriesName(series)).map(([id]) => id);
+
+  function drawLegendary(save, series = 'all') {
+    const owned = new Set(save.keys);
+    const ids = legendaryIds(series);
+    const fresh = ids.filter(id => !owned.has(`${id}:0:L`));
+    const pool = fresh.length ? fresh : ids;
+    return personFor(pool[Math.floor(Math.random() * pool.length)]);
   }
 
   function draw(save, famous = null, series = 'touhou', weights = null) {
@@ -552,6 +643,26 @@
     ctx.restore();
   }
 
+  function portraitSlot(src, canvas, person) {
+    let slot = portraitCache.get(src);
+    if (!slot) {
+      slot = { state: 'loading', image: new Image(), waiters: new Map() };
+      portraitCache.set(src, slot);
+      const finish = state => {
+        slot.state = state;
+        for (const [waiting, waitingPerson] of slot.waiters) {
+          if (waiting.isConnected) paintPortrait(waiting, waitingPerson);
+        }
+        slot.waiters.clear();
+      };
+      slot.image.onload = () => finish('ready');
+      slot.image.onerror = () => finish('missing');
+      slot.image.src = src;
+    }
+    if (slot.state === 'loading') slot.waiters.set(canvas, person);
+    return slot;
+  }
+
   function paintPortrait(canvas, person) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -562,41 +673,36 @@
       drawResidentPortrait(ctx, width, height, person);
       return;
     }
-    if (person.touhouPortrait) {
-      let slot = portraitCache.get(person.touhouPortrait);
-      if (!slot) {
-        slot = { state: 'loading', image: new Image(), waiters: new Map() };
-        portraitCache.set(person.touhouPortrait, slot);
-        slot.image.onload = () => {
-          slot.state = 'ready';
-          for (const [waiting, waitingPerson] of slot.waiters) {
-            if (waiting.isConnected) paintPortrait(waiting, waitingPerson);
-          }
-          slot.waiters.clear();
-        };
-        slot.image.onerror = () => {
-          slot.state = 'missing';
-          for (const [waiting, waitingPerson] of slot.waiters) {
-            if (waiting.isConnected) paintPortrait(waiting, waitingPerson);
-          }
-          slot.waiters.clear();
-        };
-        slot.image.src = `images/one-in-acg/touhou/${person.touhouPortrait}`;
+    if (person.illustration && canvas.isConnected) {
+      const illustration = portraitSlot(person.illustration.path, canvas, person);
+      if (illustration.state === 'ready') {
+        const image = illustration.image;
+        const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
+        const artWidth = image.naturalWidth * scale, artHeight = image.naturalHeight * scale;
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(image, (width - artWidth) / 2, (height - artHeight) / 2, artWidth, artHeight);
+        return;
       }
-      if (slot.state === 'ready') {
-        const image = slot.image;
-        let drawHeight = height * .94;
-        let drawWidth = drawHeight * image.naturalWidth / image.naturalHeight;
-        if (drawWidth > width * .94) {
-          drawWidth = width * .94;
-          drawHeight = drawWidth * image.naturalHeight / image.naturalWidth;
+    }
+    const portraits = person.duoPortraits ?? (person.touhouPortrait ? [person.touhouPortrait] : []);
+    if (portraits.length) {
+      portraits.forEach((file, index) => {
+        const slot = portraitSlot(touhouArtRoot + file, canvas, person);
+        if (slot.state === 'ready') {
+          const image = slot.image;
+          let drawHeight = height * .94;
+          let drawWidth = drawHeight * image.naturalWidth / image.naturalHeight;
+          const column = width / portraits.length;
+          if (drawWidth > column * .94) {
+            drawWidth = column * .94;
+            drawHeight = drawWidth * image.naturalHeight / image.naturalWidth;
+          }
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(image, column * index + (column - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
+        } else {
+          if (portraits.length === 1) drawGlyph(ctx, width, height, person);
         }
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(image, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
-      } else {
-        slot.waiters.set(canvas, person);
-        drawGlyph(ctx, width, height, person);
-      }
+      });
     } else {
       drawGlyph(ctx, width, height, person);
     }
@@ -632,6 +738,7 @@
     if (!urls.length) return;
     const image = document.createElement('img');
     image.className = 'remote-portrait';
+    if (frame.matches('.multi-thumb')) image.loading = 'lazy';
     image.alt = '';
     image.hidden = true;
     image.decoding = 'async';
@@ -655,7 +762,7 @@
     tagline: '从各个作品的世界中，抽一位与你相遇'
   };
   const rulesTitle = '抽卡概率与说明';
-  const rulesHtml = '<p>基础包和系列包按 N 80%、R 17%、SR 2.5%、SSR 0.4%、UR 0.1% 抽取。基础包覆盖所有已接入系列，系列包限定一个作品。N／R／SR 为原创路人，SSR／UR 为原作角色。</p><p>系列角色包必出原作角色，SSR 95%、UR 5%。名人包为 SSR 99%、UR 1%，黄金名人包覆盖所有已接入系列，SSR 95%、UR 5%。</p><p>每张卡抽出角色后，再决定卡面版本：闪卡 1%，错版卡 0.01%，常规卡 98.99%。卡面版本可以分别收藏，六维和天赋沿用原卡。错版卡有独立编号。</p><p>原神和鸣潮按五、四星分为 UR 与 SSR。原神旅行者按空／荧和元素分别收录，鸣潮漂泊者按性别和属性分别收录。六维数值为本作初版设定，立绘出处可以从卡片及图鉴打开。</p><p>东方角色名录参考 <a href="https://thwiki.cc/官方角色列表/纯文字列表" target="_blank" rel="noopener">THBWiki</a>，像素肖像由 <a href="https://www.bilibili.com/video/BV1srNH6pEXi/" target="_blank" rel="noopener">苗库里</a> 绘制。明日方舟干员档案参考 <a href="https://prts.wiki/w/干员一览" target="_blank" rel="noopener">PRTS</a>。</p>';
+  const rulesHtml = '<p>基础包概率随等级变化；未抽中 LR 时，系列包按 N 80%、R 17%、SR 2.5%、SSR 0.4%、UR 0.1% 抽取。基础包覆盖所有已接入系列，系列包限定一个作品。N／R／SR 为原创路人，SSR／UR 为原作角色。通用包与东方包每张有 0.01% 概率抽到独立 LR 双人卡，抽中后可在卡面下方翻面。</p><p>未抽中 LR 时，系列角色包必出原作角色，SSR 95%、UR 5%。名人包为 SSR 99%、UR 1%，黄金名人包覆盖所有已接入系列，SSR 95%、UR 5%。</p><p>每张卡抽出角色后，再决定卡面版本：闪卡 1%，错版卡 0.01%，常规卡 98.99%。LR 也适用，三个版本可以分别收藏。错版卡有独立编号。</p><p>原神和鸣潮按五、四星分为 UR 与 SSR。原神旅行者按空／荧和元素分别收录，鸣潮漂泊者按性别和属性分别收录。六维数值为本作初版设定，立绘出处可以从卡片及图鉴打开。</p><p>东方角色名录参考 <a href="https://thwiki.cc/官方角色列表/纯文字列表" target="_blank" rel="noopener">THBWiki</a>，像素肖像由 <a href="https://www.bilibili.com/video/BV1srNH6pEXi/" target="_blank" rel="noopener">苗库里</a> 绘制。明日方舟干员档案参考 <a href="https://prts.wiki/w/干员一览" target="_blank" rel="noopener">PRTS</a>。</p>';
   const attrNote = '六维评分 · 本作设定';
   const scoreTitle = '六维总和';
   const scoreNote = '六维评分 · 本作设定';
@@ -669,6 +776,6 @@
 
   window.oneInAcgIsId = isId;
   window.oneInAcgPerson = (id) => personFor(id);
-  window.oneInAcg = { brand, draw, cardContent, paintPortrait, mountRemotePortrait, rulesTitle, rulesHtml, attrNote, scoreTitle, scoreNote };
+  window.oneInAcg = { brand, draw, drawLegendary, hasLegendarySeries: series => legendaryIds(series).length > 0, isLegendaryId: id => legendaryPairs.has(id), cardContent, paintPortrait, mountRemotePortrait, rulesTitle, rulesHtml, attrNote, scoreTitle, scoreNote };
 
 })();

@@ -147,6 +147,7 @@
 #communityView .SR { --slab: linear-gradient(160deg, #8d62e0, #5631a6); --chip: linear-gradient(90deg, #4f2796, #9c6cf0, #4f2796); --chip-ink: #f8efff; --rd: #6b3fc0; }
 #communityView .SSR { --slab: linear-gradient(115deg, #a8720e, #f3cf68 22%, #fff3c2 36%, #d99f2a 52%, #f7dc86 70%, #a8720e); --chip: linear-gradient(90deg, #a86c0d, #f6d470, #a86c0d); --chip-ink: #3a2500; --rd: #a9740f; }
 #communityView .UR { --slab: linear-gradient(115deg, #ff5fa2, #ffb74d 16%, #ffe76a 30%, #5fe3b0 46%, #56a8ff 62%, #b07bff 78%, #ff5fa2); --chip: var(--c-holo); --chip-ink: #2b1c40; --rd: #d6338a; }
+#communityView .LR { --slab: linear-gradient(115deg, #0d3439, #1a555b 34%, #d6bb7d 52%, #123f45 68%, #0b292f); --chip: linear-gradient(90deg, #153c40, #d6bb7d, #153c40); --chip-ink: #fff4d1; --rd: #d6bb7d; }
 #communityView .wall-card {
   position: relative;
   min-width: 0;
@@ -263,4 +264,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   #communityView .wall-card { animation: none; }
+}
+.wall-message {
+  margin: .35rem 0;
+  overflow-wrap: anywhere;
 }
